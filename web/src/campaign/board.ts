@@ -1,3 +1,5 @@
+import { OPERATIONS, operationIds, type OperationId } from "../game/operations";
+import { formation } from "../tactical";
 import { objectives, parseSeed } from "../mastery";
 import type { CampaignRecords } from "../mastery";
 import { ENEMIES } from "../game/content";
@@ -25,6 +27,10 @@ export const campaignMarkup = `
   <p id="campaign-save-warning" class="save-warning" role="status" hidden></p>
   <p id="campaign-active-note"></p>
   <div id="campaign-sectors">
+    <details id="operations"><summary>Special Operations <span id="commendation-count"></span></summary>
+      <p>Secure both missions in a sector to unlock its operation. Win a commendation without changing stars or mastery.</p>
+      ${operationIds.map(id => `<article><button class="secondary-button" data-operation="${id}" aria-describedby="op-${id}">${OPERATIONS[id].title}</button><span id="op-${id}"></span></article>`).join("")}
+    </details>
     <details id="campaign-records"><summary>Campaign statistics</summary><p id="record-summary"></p><ul id="record-list"></ul></details>
     <nav class="sector-route" aria-label="Jump to sector">${(Object.keys(ENVIRONMENTS) as MapKind[]).map(key =>
       `<button data-jump="${key}"><img data-sector-art="${key}" alt=""><span>${ENVIRONMENTS[key].name}</span><small id="route-${key}"></small></button>`
@@ -63,9 +69,10 @@ export const campaignMarkup = `
   <div class="campaign-footer"><button id="campaign-standalone" class="secondary-button">Standalone destinations ${actionArrow}</button><button id="campaign-reset" class="nav-button">Reset campaign progress</button></div>
   <p class="campaign-rule">Progress is saved only in this browser. In-progress missions are not saved.</p>
 </dialog>
-<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep progress</button><button id="campaign-reset-confirm" class="primary-button">Reset campaign progress</button></div></dialog>`;
+<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, commendations, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep progress</button><button id="campaign-reset-confirm" class="primary-button">Reset campaign progress</button></div></dialog>`;
 
 export class CampaignBoard {
+  operation?: OperationId;
   selected: MissionId | null = null;
   private get = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
@@ -85,6 +92,10 @@ export class CampaignBoard {
     });
     this.get("roll-seed").addEventListener("click", () => this.shuffle());
     this.get("formation-seed").addEventListener("input", () => this.validateSeed());
+    for (const id of operationIds) {
+      const button = this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${id}"]`)!;
+      button.addEventListener("click", () => this.review(OPERATIONS[id].host, id));
+    }
     for (const id of CAMPAIGN_ORDER)
       this.get<HTMLButtonElement>(`state-${id}`)
         .closest("article")!
@@ -110,8 +121,17 @@ export class CampaignBoard {
     warning: string,
     active: boolean,
     currentTitle: string,
+    awards: ReadonlySet<OperationId>,
   ): void {
     const summary = campaignSummary(progress);
+    this.get("commendation-count").textContent = awards.size + "/" + operationIds.length + " commendations";
+    for (const id of operationIds) {
+      const op = OPERATIONS[id];
+      const locked = !progress.best[op.host];
+      this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${id}"]`)!.disabled = locked;
+      this.get("op-" + id).textContent = locked ? "Complete " + MISSIONS[op.host].title
+        : awards.has(id) ? "★ " + op.commendation + " · Replay" : op.briefing;
+    }
     const list = this.get("record-list");
     list.replaceChildren();
     let medals = 0;
@@ -179,7 +199,9 @@ export class CampaignBoard {
         if (!image.getAttribute("src")) image.src = `${base}art/${file}`;
       });
   }
-  review(id: MissionId): void {
+  review(id: MissionId, special?: OperationId): void {
+    this.operation = special;
+    const op = special && OPERATIONS[special];
     this.selected = id;
     this.get("campaign-dialog").setAttribute("aria-labelledby", "briefing-title");
     this.get<HTMLInputElement>("randomize").checked = false;
@@ -189,12 +211,13 @@ export class CampaignBoard {
     this.get("campaign-briefing").hidden = false;
     this.get<HTMLImageElement>("briefing-art").src = import.meta.env.BASE_URL + "art/" + EXPEDITION_ENVIRONMENTS[mission.environment].file;
     this.get("briefing-number").textContent =
-      `MISSION ${String(mission.order).padStart(2, "0")} / ${ENVIRONMENTS[mission.environment].name}`;
-    this.get("briefing-title").textContent = mission.title;
-    this.get("briefing-copy").textContent = mission.briefing;
-    this.get("briefing-tactics").textContent = mission.tactics +
+      op ? "SPECIAL OPERATION / " + ENVIRONMENTS[mission.environment].name : `MISSION ${String(mission.order).padStart(2, "0")} / ${ENVIRONMENTS[mission.environment].name}`;
+    this.get("briefing-title").textContent = op?.title ?? mission.title;
+    this.get("briefing-copy").textContent = op?.briefing ?? mission.briefing;
+    this.get("briefing-tactics").textContent = op?.tactics ?? mission.tactics +
       " Mastery counts all purchases, upgrades and field tools. Salvage returns credits without reducing total spending.";
-    this.get("difficulty-choice").hidden = false;
+    this.get("difficulty-choice").hidden = !!op;
+    this.get("randomize").closest("label")!.hidden = !!op;
     const hardOption = this.get<HTMLSelectElement>("difficulty").querySelector<HTMLOptionElement>('option[value="hard"]')!;
     hardOption.hidden = id !== "first-contact";
     hardOption.disabled = id !== "first-contact";
@@ -217,12 +240,16 @@ export class CampaignBoard {
     this.get("briefing-objective").textContent = "Optional mastery · " + objective.name + " — " + objective.goal;
     this.get<HTMLSelectElement>("difficulty").options[0].textContent =
       this.randomized ? "Normal · practice" : "Normal · saved progress";
-    const waves = this.difficulty === "hard" ? HARD_FIRST_CONTACT : MISSIONS[this.selected].waves;
+    if (this.operation) {
+      this.get("briefing-objective").textContent = "Win to earn " + OPERATIONS[this.operation].commendation + " · Stars and mastery unchanged.";
+    }
+    const waves = this.operation ? OPERATIONS[this.operation].waves : this.difficulty === "hard" ? HARD_FIRST_CONTACT : MISSIONS[this.selected].waves;
     this.get("briefing-waves").replaceChildren(...waves.map(wave => {
       const counts = new Map<EnemyKind, number>();
       for (const kind of wave.enemies) counts.set(kind, (counts.get(kind) ?? 0) + 1);
       const item = document.createElement("li");
       item.textContent = wave.title + " · " + Array.from(counts, ([kind,n]) => n + " " + ENEMIES[kind].name).join(", ");
+      item.append(formation(wave));
       return item;
     }));
     this.get("difficulty-description").textContent = this.randomized && this.difficulty === "normal"
@@ -236,7 +263,13 @@ export class CampaignBoard {
     this.get("campaign-sectors").hidden = false;
     this.get("campaign-briefing").hidden = true;
     const id = this.selected;
+    const special = this.operation;
+    this.operation = undefined;
     this.selected = null;
+    if (special) {
+      this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${special}"]`)!.focus();
+      return;
+    }
     if (id)
       document
         .querySelector<HTMLButtonElement>(`[data-review="${id}"]`)!

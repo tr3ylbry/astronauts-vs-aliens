@@ -1,3 +1,4 @@
+import { canReachForward, MUZZLE_OFFSET } from "./game/combat";
 import { ORIGINAL_REGISTRATION } from "./game/original-registration";
 import Phaser from "phaser";
 import { EXPEDITION_PROJECTILES } from "./game/projectile-art";
@@ -528,6 +529,16 @@ export function mountBattlefield(options: Options): Battlefield {
       const visualTime = state.elapsed + alpha * STEP;
       const animate = !options.reducedMotion();
       const expedition = options.artStyle() === "expedition";
+      // Sparse, deterministic dust, rain or spores outside the playable lanes.
+      if (animate && expedition) {
+        const color = BIOMES[state.map].accent;
+        for (let i = 0; i < 20; i++) {
+          const x = (i * 193 + visualTime * (state.map === "canyon" ? 25 : 4)) % 1080;
+          const y = (i * 37 + visualTime * (state.map === "bridge" ? 45 : 5)) % 46;
+          if (state.map === "bridge") this.bars.lineStyle(1, color, 0.45).lineBetween(x, y, x - 2, y + 6);
+          else this.bars.fillStyle(color, 0.5).fillCircle(x, state.map === "nest" ? 660 - y : y, 1.6);
+        }
+      }
       const activeTowers = new Set(state.towers.map((tower) => tower.id));
       for (const [id, sprite] of towerSprites)
         if (!activeTowers.has(id)) {
@@ -1042,6 +1053,29 @@ export function mountBattlefield(options: Options): Battlefield {
             !isBlocked(state.map, cursor.row, cursor.col) &&
             state.credits >= TOWERS[selection].cost;
       if (valid && selection !== "salvage") {
+        const unit = TOWERS[selection];
+        const center = worldX(cursor.col + 0.5);
+        const lane = worldY(cursor.row);
+        if (unit.damage) {
+          const muzzle = worldX(cursor.col + MUZZLE_OFFSET);
+          const enemies = state.enemies.filter(e => e.row === cursor.row && canReachForward(cursor.col, e.x));
+          const hit = Math.min(COLS, ...enemies.map(e => e.x));
+          this.hover.lineStyle(3, unit.armorPierce === 1 ? 0x91d9ff : 0xffce96, 0.85)
+            .lineBetween(muzzle, lane, worldX(COLS), lane)
+            .lineBetween(muzzle, lane - 8, muzzle, lane + 8);
+          if (hit < COLS) {
+            const radius = unit.splashRadius;
+            const left = worldX(Math.max(0, hit - radius));
+            const right = worldX(Math.min(COLS, hit + radius));
+            if (radius) this.hover.fillStyle(0xffb074, 0.24).fillEllipse((left + right) / 2, lane, right - left, 48);
+            this.hover.strokeCircle(worldX(hit), lane, 12);
+          }
+        } else if (unit.income) {
+          this.hover.lineStyle(3, 0xffcf92, 1).strokeCircle(center, lane - 24, 12)
+            .lineBetween(center, lane - 31, center, lane - 17).lineBetween(center - 7, lane - 24, center + 7, lane - 24);
+        } else {
+          this.hover.lineStyle(6, 0x99e6cd, 0.9).lineBetween(center + 32, lane - 25, center + 32, lane + 25);
+        }
         const artwork =
           options.artStyle() === "expedition"
             ? EXPEDITION_TOWERS[selection]
@@ -1115,6 +1149,19 @@ export function mountBattlefield(options: Options): Battlefield {
           sprite.play(key); // Each real release restarts a short attack, including rapid-fire units.
       }
       if (options.reducedMotion() || this.effects.length > 96) return;
+      if (event.type === "hit" && event.sheltered)
+        this.ripple(x, y, 0x85dfff, 1.25);
+      if (event.type === "hit" && event.radius)
+        this.ripple(x, y, event.kind === "zeus" ? 0xabbeff : 0xffb078, 1.6);
+      if (event.type === "upgraded" || event.type === "defender-lost") {
+        const rise = event.type === "upgraded";
+        for (const direction of [-1, 0, 1]) {
+          const shard = this.add.rectangle(x, y, 5, 11, rise ? 0xa7f6dc : 0xffac7c).setDepth(9);
+          this.effects.add(shard);
+          this.tweens.add({ targets: shard, x: x + direction * 22, y: y + (rise ? -34 : 27),
+            angle: direction * 60, alpha: 0, duration: 330, onComplete: () => shard.destroy() });
+        }
+      }
       if (event.type === "hit" && (event.resisted || event.armored || (event.radius ?? 0) > 0)) {
         const ring = this.add
           .ellipse(

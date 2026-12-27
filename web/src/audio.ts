@@ -11,6 +11,7 @@ export function requestPlaybackSession(): void {
 
 /** Small original synthesized effects: no audio downloads or autoplay. */
 const cues = {
+  call: [440, 880, 0.23],
   shot: [310, 140, 0.11], income: [620, 279, 0.11], breach: [90, 40, 0.11],
   upgrade: [420, 970, 0.16], medal: [750, 1500, 0.36], sector: [220, 550, 0.5],
   boss: [190, 36, 0.4], outpost: [155, 28, 0.65],
