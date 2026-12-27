@@ -25,7 +25,7 @@ for (const viewport of [
     );
     await page.locator('[data-review="first-contact"]').click();
     await page.locator("#campaign-launch").click();
-    await expect(page.locator("#start")).toBeFocused();
+    await expect(page.getByRole("gridcell").first()).toBeFocused();
     await expect(page.locator("#mode-label")).toHaveText("Campaign");
     await expect(page.locator("#mode-choice")).toBeHidden();
     await page.locator("#map-open").click();
@@ -91,7 +91,7 @@ test("real breaches announce shield loss, results describe replay, and replay cl
   await page.locator("#campaign-entry").click();
   await page.locator('[data-review="first-contact"]').click();
   await page.locator("#campaign-launch").click();
-  await page.locator("#start").click();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
   await expect(page.locator("#credit-balance")).toHaveAccessibleName(
     "230 credits available",
   );

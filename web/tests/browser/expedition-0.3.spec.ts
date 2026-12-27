@@ -342,6 +342,10 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(viewport);
+    // The receipt alone can now fit in portrait. Exercise genuine overflow with
+    // both reports, then verify the individual receipt's last row as well.
+    const tactics = page.locator("#tactical-report summary");
+    await tactics.click();
     const bounds = await page
       .locator("#mission-receipt")
       .evaluate((receipt) => {
@@ -361,6 +365,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
       canScroll: true,
       scrollable: true,
     });
+    await tactics.click();
     await ledger
       .getByRole("rowheader", { name: "Ending balance", exact: true })
       .scrollIntoViewIfNeeded();

@@ -18,7 +18,8 @@ Phaser.Game.prototype.boot=function(...args){engine=this;return boot.apply(this,
 const advance=sim.advance.bind(sim);
 sim.advance=()=>{};
 sim.start();
-if(new URLSearchParams(location.search).has('plasma')) sim.place('zeus',2,0);
+if(new URLSearchParams(location.search).has('squad')) {sim.place('explosive',2,0);sim.place('startrell',2,1);}
+else if(new URLSearchParams(location.search).has('plasma')) sim.place('zeus',2,0);
 else {sim.place('astro',2,0);sim.place('tars',2,1);}
 const art=await(await fetch('/art/manifest.json')).json();
 const field=mountBattlefield({parent:document.querySelector('#field'),simulation:sim,art,

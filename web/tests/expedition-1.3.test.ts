@@ -130,6 +130,7 @@ describe("Expedition 1.3 combat", () => {
     expect(game.environmentAction()?.preview).toBe("2 on acid · 77 damage now");
     expect(game.activateEnvironment().ok).toBe(true);
     expect(game.environmentAction()?.preview).toBe("1 on acid · 65 damage now");
+    expect(game.supportReport()).toMatchObject({ acidDamage: 77, acidHits: 2 });
     expect(arena.enemies[1].health).toBe(265);
     expect(arena.enemies[2].health).toBe(330);
   });

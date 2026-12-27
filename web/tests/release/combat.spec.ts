@@ -23,7 +23,8 @@ for (const {map, hard} of [
       await page.locator("#map-open").click();
       await page.locator(`[data-map="${map}"]`).click();
     }
-    await page.locator("#start").click();
+    if (!hard) await page.locator("#start").click();
+    await expect(page.getByRole("gridcell").first()).toBeFocused();
     await page.locator("#speed").click();
     const buy = async (kind: TowerKind, row: number, col?: number) => {
       await expect

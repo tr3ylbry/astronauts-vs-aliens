@@ -19,12 +19,15 @@ async function prepareFirstContact(page: Page, hard = false) {
   );
   if (hard)
     await page.getByLabel("Difficulty", { exact: true }).selectOption("hard");
+  if (hard) await expect(page.locator("#difficulty-description")).toContainText(
+    "Results do not award or save campaign stars",
+  );
   await page.locator("#campaign-launch").click();
-  await expect(page.locator("#start")).toBeFocused();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
 }
 
 async function earnedArmorVictory(page: Page) {
-  await page.locator("#start").click();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
   await page.locator("#speed").click();
   const deadline = Date.now() + 100000;
   const slots = [
@@ -215,19 +218,13 @@ for (const viewport of [
     await expect(page.locator("#start")).toBeEnabled();
     await expect(page.locator("#current-difficulty")).toBeHidden();
     await prepareFirstContact(page, true);
-    await expect(page.locator("#overlay-title")).toHaveText(
-      "First Contact · Hard",
-    );
-    await expect(page.locator("#overlay-body")).toContainText(
-      "Results do not award or save campaign stars",
-    );
+    await expect(page).toHaveTitle(/First Contact · Hard/);
     await expect(page.locator("#current-difficulty")).toBeVisible();
     await expect(page.locator("#speed")).toHaveText("1×");
     await page.screenshot({
       path: info.outputPath("hard-briefing.png"),
       fullPage: true,
     });
-    await page.locator("#start").click();
     await page.locator("#speed").click();
     await page.locator("#pause").click();
     await expect(page.locator("#current-difficulty")).toBeVisible();
@@ -239,7 +236,7 @@ for (const viewport of [
     );
     await prepareFirstContact(page);
     await expect(page.locator("#current-difficulty")).toBeHidden();
-    await expect(page.locator("#overlay-title")).toHaveText("First Contact");
+    await expect(page.locator("#location-name")).toHaveText("First Contact");
   });
 
 test("earned Hard win and deliberate loss keep Normal progress isolated, then Normal can award stars", { tag: "@combat" }, async ({

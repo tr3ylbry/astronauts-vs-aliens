@@ -99,3 +99,20 @@ test("defender articulation render fixture preserves joints through fire, pause,
   await page.evaluate(() => window.tacticalLab.destroy());
   await expect(page.locator("canvas")).toHaveCount(0);
 });
+
+test("demolition and rapid-fire weapons articulate on their individual shot clocks", { tag: "@dev-only" }, async ({page}, info) => {
+  await page.goto("/tests/fixtures/defender-articulation.html?squad");
+  const arms = () => page.evaluate(() => window.tacticalLab.inspect().arms);
+  await expect.poll(async () => (await arms()).length).toBe(2);
+  await page.evaluate(() => window.tacticalLab.step(7.05));
+  await expect.poll(() => page.evaluate(() => window.tacticalLab.inspect().elapsed)).toBeCloseTo(7.05);
+  await page.evaluate(() => window.tacticalLab.step(0.05));
+  await expect.poll(async () => (await arms())[1].angle).toBeLessThan(-1);
+  await page.evaluate(() => window.tacticalLab.step(0.05));
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() =>
+    requestAnimationFrame(() => { window.tacticalLab.step(0.05); resolve(); }))));
+  await expect.poll(async () => (await arms())[0].angle).toBeLessThan(-1);
+  await page.locator("#field").screenshot({path:info.outputPath("squad.png")});
+  await page.evaluate(() => window.tacticalLab.reduce(true));
+  await expect.poll(async () => (await arms()).every(arm=>arm.angle===0)).toBe(true);
+});
