@@ -1,10 +1,10 @@
 # Astronauts vs Aliens — browser edition
 
-**Expedition 1.4** is a playable tactical prototype. Trey Bryant maintains this TypeScript, Phaser and Vite continuation of the CSC 335 project by Adrian Bao, Mauricio Herrera, Trey Bryant and Tim Lukau.
+**Expedition 1.5** is a playable tactical prototype. Trey Bryant maintains this TypeScript, Phaser and Vite continuation of the CSC 335 project by Adrian Bao, Mauricio Herrera, Trey Bryant and Tim Lukau.
 
-[Play](#play) · [Mission mastery](docs/EXPEDITION_1_4.md) · [Tactical features](docs/EXPEDITION_1_3.md) · [1.2 evidence](docs/EXPEDITION_1_2_REPAIR.md) · [Builds and packaging](#builds-and-packaging)
+[Play](#play) · [Special Operations](docs/EXPEDITION_1_5.md) · [Mission mastery](docs/EXPEDITION_1_4.md) · [Tactical features](docs/EXPEDITION_1_3.md) · [1.2 evidence](docs/EXPEDITION_1_2_REPAIR.md) · [Builds and packaging](#builds-and-packaging)
 
-The [Expedition 1.1 report](docs/EXPEDITION_1_1.md) and [RC.2 finalization record](docs/RELEASE_FINALIZATION.md) document the earlier baseline. The current package identifier is [`prototype-1.4`](scripts/release/candidate.json). The [initial public release plan](docs/INITIAL-PUBLIC-RELEASE.md) tracks the original scope, build selection, acceptance checks and remaining work for Treydmark Labs. Publication is pending.
+The [Expedition 1.1 report](docs/EXPEDITION_1_1.md) and [RC.2 finalization record](docs/RELEASE_FINALIZATION.md) document the earlier baseline. The current package identifier is [`prototype-1.5`](scripts/release/candidate.json). The [initial public release plan](docs/INITIAL-PUBLIC-RELEASE.md) tracks the original scope, build selection, acceptance checks and remaining work for Treydmark Labs. Publication is pending.
 
 ## Run locally
 
@@ -25,6 +25,8 @@ Open the Local URL printed by Vite. No API keys, account, database, or backend s
 Choose **Start Campaign** or **Continue Campaign** for the next briefing. **Campaign** opens Mission Control. Select an unlocked mission and begin on **Normal** to earn one star per surviving shield and unlock the next mission. The board records your best result for each mission, up to 18 stars. Replays and losses preserve your best results. Progress is local to the browser. The game saves completed missions only. Resetting progress requires confirmation and leaves other settings intact.
 
 **Begin Mission** launches directly from the illustrated briefing. Review **Wave roster & tactics** before starting. Each standard Normal win can also earn a [mastery medal](docs/EXPEDITION_1_4.md#3-optional-objectives). Mission Control tracks best spending, time and losses independently. **Randomized formation** is practice. Share the seed, mission and difficulty to repeat the same lanes without changing any records. Confirmed reset clears medals and personal bests too.
+
+**Campaign → Special Operations** unlocks Blackout, Crossfire and Containment after Normal wins in missions 2, 4 and 6 respectively. They award cosmetic commendations separately from stars, badges and mastery. Campaign reset clears them too.
 
 Each campaign mission also offers **No-growers** (no income plants), **Lean launch** (180 starting credits) and **Blitz** (shorter waits after the first wave). First Contact also offers **Hard** with more Sprinters and Tanks. Challenge wins save separate local badges and leave Normal stars and unlocks unchanged. Reset clears the badges too. Restart keeps your choice. Reviewing a mission resets the selector to Normal.
 
@@ -60,12 +62,12 @@ Sky Bridge has 12 restricted acid tiles; The Nest has 16. Their positions match 
 - Press **G** on Bridge Under Siege to slow advancing aliens or on Heart of the Swarm to pulse the acid tiles. See [field tool costs, cooldowns and upgrade stats](docs/EXPEDITION_1_3.md).
 - At mission end, open **Mission economy** for credits and **Combat Analysis** for damage per credit, lane breaches, plated kills, barriers, field tools, income over time and a breakdown by defender type.
 - Tab to the battlefield. Arrow keys move between tiles and Enter or Space deploys. Single-key shortcuts (1–9, G, N, X, P) work with a tile focused. P also works on Resume mission.
-- P pauses/resumes the entire simulation. Changing tabs automatically pauses it.
+- P pauses/resumes the entire simulation. From pause use **Inspect field** for health, effects, wave spacing and upgrade comparisons. Close inspection, then resume explicitly. Changing tabs automatically pauses it.
 - N or **Call next wave** advances an eligible wave with a three-game-second lead. The button shows its exact reward, approximate time saved, waiting alternative and overlap risk; the first wave keeps its preparation time.
 - X selects salvage. Escape clears selection.
 - The speed control switches between 1× and 2× while preserving cooldowns and schedules.
 - Mix pauses an active mission and resumes it only if Mix caused the pause. FX and Music are separate and off by default, with independent 65% Volume sliders in Mix. Music loads the original 15-second, 128 BPM synth loop only after you enable it and repeats continuously on the sample clock. Interrupted audio offers Resume; canceled playback never restarts itself. Music pauses when the page is hidden and requires an explicit Resume music tap. Reduced motion defaults to the OS preference and can be changed and saved locally.
-- The entire battlefield fits narrow screens. **Enlarge field** provides a pannable closer view; **Overview** restores the whole board. Swipe the roster or use Previous and Next defenders to page without changing selection. Keys 1–9 bring the selected card into view.
+- The entire battlefield fits narrow screens. **Enlarge field** provides a pannable closer view; **Overview** restores the whole board. In compact landscape use **Crew** to open controls beside the field and **Field** to close. Swipe the roster or use Previous and Next defenders to page without changing selection. Keys 1–9 bring the selected card into view.
 
 Tanks have 650 health, move at 0.26 tiles/second, and absorb 80% of ordinary projectile damage. Augie ignores plating; Moon Zeus bypasses 65% of it, Astro Joe X 40%, and the Frontier Flagship 75%. This is per-impact penetration, not a lasting debuff. The wave briefing lists the next group and flags armored arrivals. Standalone Canyon waves start at 7, 29, 56, and 87 game seconds. Bridge’s schedule and every original acid coordinate remain unchanged. Standalone Nest waves 3–4 pair existing enemies across three seeded lanes before shifting to the other three; its briefing and lane warnings describe the actual schedule.
 
@@ -89,6 +91,9 @@ See [Testing and CI](docs/TESTING_AND_CI.md) for local setup, port selection, tr
 
 ```text
 src/game/environments.ts Reusable terrain, environment IDs and geometry
+src/game/operations.ts   Optional schedules and Blackout supply timing
+src/commendations.ts     Independent operation awards
+src/tactical.ts          Formation diagrams, inspection and purchase previews
 src/game/missions.ts     Six authored missions and stable campaign order
 src/game/content.ts      Typed units, seeded spawns and original MAPS compatibility
 src/game/validate-content.ts Lightweight content authoring checks
