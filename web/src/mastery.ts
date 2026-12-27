@@ -23,6 +23,10 @@ export const objectives = {
   },
 } as const;
 
+export function medalLimit(id: MissionId) {
+  return id === "first-contact" ? 850 : id === "heart-of-the-swarm" ? 1030 : 0;
+}
+
 export function mastery(state: Snapshot, bridgePeak: number) {
   const { mission, integrity, economy, earlyLaunches } = state;
   const intact = integrity === 3;
@@ -34,7 +38,7 @@ export function mastery(state: Snapshot, bridgePeak: number) {
   switch (mission) {
     case "first-contact":
     case "heart-of-the-swarm": {
-      const left = (mission === "first-contact" ? 850 : 1030) - economy.spent;
+      const left = medalLimit(mission) - economy.spent;
       return status(
         intact && left >= 0,
         (left < 0 ? -left + " over budget" : left + " budget left") + " · " + integrity + "/3 shields",

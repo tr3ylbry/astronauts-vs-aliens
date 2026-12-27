@@ -1,3 +1,4 @@
+import { OPERATIONS, blackoutSupply, type OperationId } from "./operations";
 import {
   AMMO,
   COLS,
@@ -277,7 +278,9 @@ export class Simulation {
       earlyLaunches: this.calledWaves.size,
       economy: {
         ...this.economy,
-        supplyIn: Math.max(0, Math.ceil(5 - this.bankClock - 1e-9)),
+        supplyIn: this.operation === "blackout"
+          ? blackoutSupply(elapsed).nextDelivery
+          : Math.max(0, Math.ceil(5 - this.bankClock - 1e-9)),
       },
     };
   }
@@ -301,16 +304,40 @@ export class Simulation {
   get attemptId(): number {
     return this.attempt;
   }
+  private selectedOperation?: OperationId;
+  get operation() { return this.selectedOperation; }
+
+  chooseOperation(id: OperationId): ActionResult {
+    if (!Object.hasOwn(OPERATIONS, id) || this.phase !== "ready")
+      return { ok: false, message: "Choose an operation before starting." };
+    this.selectedOperation = id;
+    this.mission = OPERATIONS[id].host;
+    this.map = MISSIONS[this.mission].environment;
+    this.practiceSeed = undefined;
+    this.selectedDifficulty = "normal";
+    this.restart();
+    return { ok: true, message: OPERATIONS[id].title + " prepared." };
+  }
+
+  /** Only special operations preview target lanes beyond the usual warning window. */
+  operationLanes(wave: number): number[] {
+    if (!this.operation || wave < (this.operation === "blackout" ? 4 : 3)) return [];
+    const arrivals = this.spawns.filter(s => s.wave === wave);
+    return [...new Set(arrivals.filter(a => a.kind === "tank").map(a => a.row + 1))];
+  }
+
   get difficulty(): Difficulty {
     return this.selectedDifficulty;
   }
   get waves(): readonly import("./content").Wave[] {
+    if (this.operation) return OPERATIONS[this.operation].waves;
     if (this.selectedDifficulty === "hard") return HARD_FIRST_CONTACT;
     const baseline = MISSIONS[this.mission].waves;
     return this.selectedDifficulty === "blitz" ? blitzWaves(baseline) : baseline;
   }
   chooseDifficulty(difficulty: Difficulty): ActionResult {
     if (
+      this.operation ||
       !Object.hasOwn(DIFFICULTY_LABELS, difficulty) ||
       this.phase !== "ready" ||
       (difficulty === "hard" && this.mission !== "first-contact")
@@ -365,6 +392,7 @@ export class Simulation {
     if (practiceSeed !== undefined &&
         (!Number.isInteger(practiceSeed) || practiceSeed < 0 || practiceSeed > 0xffffffff))
       return { ok: false, message: "Choose a valid formation seed." };
+    this.selectedOperation = undefined;
     this.practiceSeed = practiceSeed;
     this.mission = mission;
     this.selectedDifficulty = "normal";
@@ -717,8 +745,10 @@ export class Simulation {
     this.bankClock += STEP;
     if (this.bankClock >= 5 - 1e-9) {
       this.bankClock -= 5;
-      this.credits += 30;
-      this.economy.supply += 30;
+      if (this.operation !== "blackout" || blackoutSupply(elapsed).deliveryDue) {
+        this.credits += 30;
+        this.economy.supply += 30;
+      }
     }
 
     while (
