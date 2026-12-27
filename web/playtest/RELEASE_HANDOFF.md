@@ -6,7 +6,7 @@ Use the existing [five-player kit](README.md), [protocol](../docs/PLAYTEST_PROTO
 
 ## Expedition 1.5 observations
 
-After unprompted play, use an unlocked Crossfire save in a separate test profile. Ask which two lanes need reinforcement, how spacing changes the defense and what they would try after a breach. Check whether they can explain available credits versus spending for mastery. On iPhone Safari rotate with Augie selected, deploy, inspect upgrades, use Salvage and return to the field. Check that spoken navigation reaches each lane in Inspect field and returns to Resume without advancing the clock.
+After unprompted play, use an unlocked Crossfire save in a separate test profile. Ask which two lanes need reinforcement, how spacing changes the defense and what they would try after a breach. Check whether they can explain available credits versus spending for mastery. On iPhone Safari rotate with Augie selected, deploy, inspect upgrades, use Salvage and return to the field. Check that spoken navigation reaches each lane in Inspect Field and returns to Resume without advancing the clock.
 
 Use the open comments field in the same five rows. Before giving prompts, note which opening action they choose, whether they discover a specialization and how they respond to the first Tank. Record hints seen and distinguish self-discovery from prompted use.
 

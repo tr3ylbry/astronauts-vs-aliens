@@ -40,7 +40,7 @@ try {
     const started = performance.now();
     await page.goto("http://127.0.0.1:4173/");
     await page
-      .getByRole("button", { name: "Begin mission", exact: true })
+      .getByRole("button", { name: /^Begin [Mm]ission$/ })
       .waitFor({ state: "visible" });
     await page.locator("#start").waitFor({ state: "visible" });
     if (!(await page.locator("#start").isEnabled()))
@@ -84,7 +84,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:4173/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: /^Begin [Mm]ission$/ })
     .click();
   await page.locator("#speed").click();
   await page.evaluate(() => {
@@ -147,7 +147,7 @@ try {
     await page.locator("#restart").click();
     await page.locator("#restart-confirm").click();
     await page
-      .getByRole("button", { name: "Begin mission", exact: true })
+      .getByRole("button", { name: /^Begin [Mm]ission$/ })
       .click();
   }
   combat.canvasesAfterFiveRestarts = await page.locator("canvas").count();

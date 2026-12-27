@@ -20,7 +20,7 @@ try {
   const page = await browser.newPage();
   await page.goto(process.env.AVA_PERF_URL ?? "http://127.0.0.1:4174/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: /^Begin [Mm]ission$/ })
     .waitFor({ timeout: 20000 });
   result.outcome = "local startup passed";
   result.browserVersion = browser.version();

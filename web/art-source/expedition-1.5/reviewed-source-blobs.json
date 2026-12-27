@@ -2,19 +2,19 @@
   "baseline": "4507737204724009d4a9d72c9626993541a27d26",
   "note": "Expedition 1.5 adds opt-in sector operations. The supply outage is specific to Blackout. No Normal or standalone schedules, combat values or save format changes.",
   "sources": {
-    "src/game/simulation.ts": "cd34415816f8ced6c5d410b2d044f10ea79a67ec",
-    "src/game/challenges.ts": "443f89e27662d423f4bae22dc849acdeaf3cc881",
+    "src/game/simulation.ts": "2fe3a7947e50d54f4537d69de810ff9612740a37",
+    "src/game/challenges.ts": "e5d5fd23baa9f2707785861f9ec844c1c614c036",
     "src/game/missions.ts": "57abc4bc5fc70aff6e4807924926e84e68c3df8f",
     "src/game/upgrades.ts": "055d69b5f2aacc6688b4e3c9e1cfef79bab919de",
     "src/game/defender-rig.ts": "9c062df2ac57413185bd742ef4e97e87ad8c1069",
     "src/game/alien-abilities.ts": "49405a59ab7407a129ea5af5d7308f801842cb84",
-    "src/campaign/board.ts": "efee0bfb1fa007d75d2d18bb16d9eecd2d906cea",
+    "src/campaign/board.ts": "37b233796c6d9f43c63a6d6ddcdba71691e34df1",
     "src/campaign/progress.ts": "075af252bfeb309635ec4e265b4bbc15cf76af2f",
-    "src/game/operations.ts": "00b29d333c6224211dc78d10d8d164fde223ef77"
+    "src/game/operations.ts": "5ab539a8ddb54e8f592a6df8231906ffd241d80e"
   },
   "reviewNotes": {
-    "src/game/simulation.ts": "Dispatch optional operations through existing hosts and schedulers. Blackout suppresses only periodic supply. Preview selected heavy lanes in operations only. Restart retains selection and mission changes clear it.",
-    "src/game/challenges.ts": "Reviewed opt-in labels and deterministic Blitz schedule transformation; restore the established Hard public label after exact-title regressions in every browser. Original Hard wave content unchanged; challenge-variants.test.ts and existing Hard isolation scenarios remain mandatory.",
+    "src/game/simulation.ts": "Use title case for field action labels. Dispatch optional operations through existing hosts and schedulers. Blackout suppresses only periodic supply. Preview selected heavy lanes in operations only. Restart retains selection and mission changes clear it.",
+    "src/game/challenges.ts": "Reviewed opt-in labels and deterministic Blitz schedule transformation; restore the established Hard public label after exact-title regressions in every browser. Original Hard wave content unchanged; challenge-variants.test.ts and existing Hard isolation scenarios remain mandatory. Title case for challenge display names only.",
     "src/game/missions.ts": "Heart of the Swarm final wave retains the 18-enemy multiset and start. Two seeded Tank columns precede Gargantua. First five missions unchanged.",
     "src/game/upgrades.ts": "Eight mutually exclusive choices for four defenders. Direct attacks only for Iron Core. Nova and Lance override the splash radius. No base prices or stats change.",
     "src/game/defender-rig.ts": "Added Astro Joe X and Startrell weapon masks using existing sprites and shot clock, with reduced-motion and browser render checks.",

@@ -450,7 +450,7 @@ export class Simulation {
     const nest = this.mission === "heart-of-the-swarm";
     if (!bridge && !nest) return null;
     const cost = bridge ? 55 : 45;
-    const label = bridge ? "Engage bridge field" : "Pulse nest acid";
+    const label = bridge ? "Engage Bridge Field" : "Pulse Nest Acid";
     const description = bridge
       ? "Slow moving aliens by 45% for 6 game seconds. 55 credits, 23s cooldown."
       : "Deal 65 damage to aliens currently crossing acid tiles. 45 credits, 20s cooldown.";
@@ -588,7 +588,7 @@ export class Simulation {
     if (!Object.hasOwn(TOWERS, kind))
       return { ok: false, message: "Choose a crew member." };
     if (this.selectedDifficulty === "no-growth" && (kind === "bush" || kind === "tree"))
-      return { ok: false, message: "No-growers challenge: income units are unavailable." };
+      return { ok: false, message: "No-Growers Challenge: income units are unavailable." };
     if (this.towers.some((tower) => tower.row === row && tower.col === col))
       return { ok: false, message: "That tile is already occupied." };
     const definition = TOWERS[kind];

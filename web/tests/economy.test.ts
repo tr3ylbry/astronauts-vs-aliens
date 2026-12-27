@@ -73,10 +73,10 @@ it("counts only firing defenders as coverage and previews actual refunds and pay
   expect(
     crewDetails("salvage", game.snapshot(), { row: 1, col: 0 }).status,
   ).toContain("Refund 14 credits");
-  expect(crewDetails("tree", game.snapshot(), null).stats.find(([label]) => label === "Gross payback")?.[1]).toContain(
+  expect(crewDetails("tree", game.snapshot(), null).stats.find(([label]) => label === "Gross Payback")?.[1]).toContain(
     "24s",
   );
-  expect(crewDetails("tars", game.snapshot(), null).stats.find(([label]) => label === "Plating bypass")?.[1]).toContain(
+  expect(crewDetails("tars", game.snapshot(), null).stats.find(([label]) => label === "Plating Bypass")?.[1]).toContain(
     "100%",
   );
   expect(crewDetails("falcon", game.snapshot(), null).status).toContain(

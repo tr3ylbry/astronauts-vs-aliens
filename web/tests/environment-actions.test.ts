@@ -16,7 +16,7 @@ describe("environment interactions", () => {
     expect(game.chooseMission("bridge-under-siege").ok).toBe(true);
     game.start();
     const bank = game.snapshot().credits;
-    expect(game.environmentAction()).toMatchObject({ label: "Engage bridge field", cost: 55, available: true });
+    expect(game.environmentAction()).toMatchObject({ label: "Engage Bridge Field", cost: 55, available: true });
     expect(game.activateEnvironment().ok).toBe(true);
     expect(game.snapshot().credits).toBe(bank - 55);
     expect(game.snapshot().economy.spent).toBe(55);
@@ -43,7 +43,7 @@ describe("environment interactions", () => {
     game.start();
     game.advance(20);
     const before = game.snapshot();
-    expect(game.environmentAction()).toMatchObject({ label: "Pulse nest acid", cost: 45, available: true });
+    expect(game.environmentAction()).toMatchObject({ label: "Pulse Nest Acid", cost: 45, available: true });
     expect(game.activateEnvironment().ok).toBe(true);
     const after = game.snapshot();
     expect(after.credits).toBe(before.credits - 45);

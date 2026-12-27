@@ -25,7 +25,7 @@ function columns(start: number, title: string, gap: number, group: EnemyKind[], 
 
 export const OPERATIONS = {
   crossfire: {
-    title: "Crossfire", host: "bridge-under-siege", commendation: "Bridge sentinel",
+    title: "Crossfire", host: "bridge-under-siege", commendation: "Bridge Sentinel",
     briefing: "Break two compact columns, then face a wider formation in two highlighted lanes.",
     tactics: "Splash hits tight groups. Save credits for piercing fire and use the bridge field to delay the spread attack.",
     waves: [
@@ -37,7 +37,7 @@ export const OPERATIONS = {
     ],
   },
   blackout: {
-    title: "Blackout", host: "canyon-escalation", commendation: "Solar reserve",
+    title: "Blackout", host: "canyon-escalation", commendation: "Solar Reserve",
     briefing: "Supply runs for 15 seconds, then cuts out for 25. The cycle repeats throughout the defense.",
     tactics: "Plant early. Growers, bounties and early calls still pay in the dark. Save for the armored rush.",
     waves: [
@@ -47,7 +47,7 @@ export const OPERATIONS = {
     ],
   },
   containment: {
-    title: "Containment", host: "heart-of-the-swarm", commendation: "Swarm warden",
+    title: "Containment", host: "heart-of-the-swarm", commendation: "Swarm Warden",
     briefing: "Hold two breach lanes against repeated armored assaults and a pair of Gargantuas.",
     tactics: "Place Asteroids beyond your gunners. Pulse acid as the columns cross and keep clear of the third-hit slam.",
     waves: [

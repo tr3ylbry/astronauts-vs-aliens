@@ -25,7 +25,7 @@ test("No-growers challenge blocks income units without charging and explains why
   await expect(page.locator('[data-tower="bush"]')).toBeDisabled();
   await expect(page.locator('[data-tower="tree"]')).toBeDisabled();
   await page.keyboard.press("2");
-  await expect(page.locator("#announcement")).toContainText("No-growers");
+  await expect(page.locator("#announcement")).toContainText("No-Growers Challenge");
   await expect(page.locator("#credits")).toHaveText("230");
   await expect(page.locator("#current-difficulty")).toContainText("NO-GROWERS");
   await expect(page.locator('[data-tower="astro"]')).toBeEnabled();

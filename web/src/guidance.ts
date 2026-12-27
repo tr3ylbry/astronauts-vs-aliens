@@ -62,11 +62,11 @@ export function crewDetails(
         ["Defender", TOWERS[tower.kind].name],
         ["Health", String(Math.ceil(tower.health))],
         ["Refund", `${Math.floor(TOWERS[tower.kind].cost * 0.4)} credits`],
-      ] : [["Refund rate", "40% of purchase price"]],
+      ] : [["Refund Rate", "40% of purchase price"]],
     };
   }
   if (!kind) return {
-    title: "Choose a defender",
+    title: "Choose a Defender",
     description: "Select a crew card or use keys 1–9.",
     status: "Firing defenders cover a lane; income units and barriers do not shoot.",
     stats: [],
@@ -82,22 +82,22 @@ export function crewDetails(
     ["Health", installed ? `${Math.ceil(installed.health)} / ${unit.health}` : String(unit.health)],
     ["Role", unit.role],
   ];
-  if (upgrade) stats.push(["Specialization", upgrade.name], ["Upgrade cost", `${upgrade.cost} credits`], ["Effect", upgrade.description]);
+  if (upgrade) stats.push(["Specialization", upgrade.name], ["Upgrade Cost", `${upgrade.cost} credits`], ["Effect", upgrade.description]);
   if (unit.income) stats.push(
     ["Income", `+${unit.income} every ${unit.incomeInterval}s`],
-    ["Gross payback", `${Math.ceil(unit.cost / unit.income) * unit.incomeInterval}s`],
+    ["Gross Payback", `${Math.ceil(unit.cost / unit.income) * unit.incomeInterval}s`],
     ["Position", "Protect behind guns"],
   );
   else if (unit.damage) {
     stats.push(
       ["Damage", `${upgrade?.damage ?? unit.damage} per round`],
-      ["Firing cycle", `${upgrade?.cooldown ?? unit.cooldown}s`],
-      ["Plating bypass", `${Math.round((upgrade?.armorPierce ?? unit.armorPierce) * 100)}%`],
+      ["Firing Cycle", `${upgrade?.cooldown ?? unit.cooldown}s`],
+      ["Plating Bypass", `${Math.round((upgrade?.armorPierce ?? unit.armorPierce) * 100)}%`],
       ["Direction", "Fires right"],
     );
     if (unit.ammo.length > 1) stats.push(["Volley", `${unit.ammo.length} rounds`]);
     const radius = upgrade && "radius" in upgrade ? upgrade.radius : unit.splashRadius;
-    if (radius) stats.push(["Splash radius", `${radius} tiles`]);
+    if (radius) stats.push(["Splash Radius", `${radius} tiles`]);
   } else stats.push(["Position", "Put ahead of firing defenders"]);
   const caution = cursor && placementWarning(kind, state, cursor.row, cursor.col);
   return {

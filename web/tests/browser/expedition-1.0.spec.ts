@@ -196,15 +196,15 @@ test("failed Gargantua atlas blocks readiness, retries cleanly and keeps other e
   await page.route("**/gargantua-animation.webp", (r) => r.abort());
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Retry loading", exact: true }),
+    page.getByRole("button", { name: "Retry Loading", exact: true }),
   ).toBeEnabled();
-  await expect(page.locator("#start")).not.toHaveText("Begin mission");
+  await expect(page.locator("#start")).not.toHaveText("Begin Mission");
   await page.unroute("**/gargantua-animation.webp");
   await page
-    .getByRole("button", { name: "Retry loading", exact: true })
+    .getByRole("button", { name: "Retry Loading", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Begin mission", exact: true }),
+    page.getByRole("button", { name: "Begin Mission", exact: true }),
   ).toBeEnabled();
   expect(
     requests.some(
@@ -283,5 +283,5 @@ test("phone actions use centered vector icons and landscape overview shows every
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#pause").click();
   await centeredAction();
-  await expect(page.locator("#start")).toHaveAccessibleName("Resume mission");
+  await expect(page.locator("#start")).toHaveAccessibleName("Resume Mission");
 });

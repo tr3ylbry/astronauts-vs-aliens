@@ -83,7 +83,7 @@ try {
           window.__diagnostic05.readyMs === null &&
           start &&
           !start.disabled &&
-          /Begin mission/.test(start.textContent)
+          /Begin [Mm]ission/.test(start.textContent)
         )
           window.__diagnostic05.readyMs = performance.now();
       }).observe(document, {

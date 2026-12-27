@@ -4,7 +4,7 @@ import "./mastery.css";
 import "./operations.css";
 import { OPERATIONS } from "./game/operations";
 import { Commendations } from "./commendations";
-import { formation, fieldIntel, purchaseImpact, changeReport, supplyStatus } from "./tactical";
+import { waveTitle, formation, fieldIntel, purchaseImpact, changeReport, supplyStatus } from "./tactical";
 import { CampaignRecords, mastery, objectives } from "./mastery";
 import { laneAlerts } from "./lane-alerts";
 import { debrief } from "./debrief";
@@ -109,7 +109,7 @@ const helmet =
   '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 29v-8a13 13 0 0 1 26 0v8l-5 10H16Z" fill="currentColor"/><rect x="15" y="15" width="18" height="13" rx="5" fill="#18303a"/><path d="M19 35h10" stroke="#f5a47d" stroke-width="3"/></svg>';
 const missionReceipt = `
   <details id="mission-receipt" hidden>
-    <summary><span>Mission economy</span><span class="receipt-code" aria-hidden="true">ECON / 01</span></summary>
+    <summary><span>Mission Economy</span><span class="receipt-code" aria-hidden="true">ECON / 01</span></summary>
     <div class="receipt-terminal">
       <div id="receipt-summary" class="receipt-stats" role="group" aria-label="Crew and spending">
         <span><strong id="receipt-deployed">0</strong> deployed</span>
@@ -118,18 +118,18 @@ const missionReceipt = `
       </div>
       <table id="receipt-sources">
         <caption>Started with 230.</caption>
-        <thead><tr><th scope="col">Credit source</th><th scope="col">Spacebucks</th></tr></thead>
+        <thead><tr><th scope="col">Credit Source</th><th scope="col">Spacebucks</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Outpost supply</th><td id="receipt-supply">+0</td></tr>
-          <tr><th scope="row">Defender income</th><td id="receipt-growth">+0</td></tr>
-          <tr><th scope="row">Alien bounties</th><td id="receipt-bounties">+0</td></tr>
-          <tr><th scope="row">Early-wave bonuses</th><td id="receipt-calls">+0</td></tr>
-          <tr><th scope="row">Salvage recovered</th><td id="receipt-salvage">+0</td></tr>
-          <tr class="receipt-debit"><th scope="row">Crew purchases</th><td id="receipt-purchases">−0</td></tr>
-          <tr id="receipt-upgrade-row" class="receipt-debit" hidden><th scope="row">Unit upgrades</th><td id="receipt-upgrades">−0</td></tr>
-          <tr id="receipt-terrain-row" class="receipt-debit" hidden><th scope="row">Field activations</th><td id="receipt-terrain">−0</td></tr>
+          <tr><th scope="row">Outpost Supply</th><td id="receipt-supply">+0</td></tr>
+          <tr><th scope="row">Defender Income</th><td id="receipt-growth">+0</td></tr>
+          <tr><th scope="row">Alien Bounties</th><td id="receipt-bounties">+0</td></tr>
+          <tr><th scope="row">Early-Wave Bonuses</th><td id="receipt-calls">+0</td></tr>
+          <tr><th scope="row">Salvage Recovered</th><td id="receipt-salvage">+0</td></tr>
+          <tr class="receipt-debit"><th scope="row">Crew Purchases</th><td id="receipt-purchases">−0</td></tr>
+          <tr id="receipt-upgrade-row" class="receipt-debit" hidden><th scope="row">Unit Upgrades</th><td id="receipt-upgrades">−0</td></tr>
+          <tr id="receipt-terrain-row" class="receipt-debit" hidden><th scope="row">Field Activations</th><td id="receipt-terrain">−0</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">Ending balance</th><td id="receipt-balance">0</td></tr></tfoot>
+        <tfoot><tr><th scope="row">Ending Balance</th><td id="receipt-balance">0</td></tr></tfoot>
       </table>
     </div>
   </details>`;
@@ -139,7 +139,7 @@ const tacticalReportMarkup = `
     <div id="debrief"></div><div class="tactical-scroller" tabindex="0" role="region" aria-label="Scrollable defender performance table">
       <table class="tactical-table">
         <caption>Effective damage excludes overkill and includes splash. Finishing blows are attributed to the last damaging defender type.</caption>
-        <thead><tr><th scope="col">Defender</th><th scope="col">Deployed</th><th scope="col">Spent</th><th scope="col">Lost</th><th scope="col">Salvaged</th><th scope="col">Damage</th><th scope="col">Plated damage</th><th scope="col">Finishing blows</th><th scope="col">Income</th></tr></thead>
+        <thead><tr><th scope="col">Defender</th><th scope="col">Deployed</th><th scope="col">Spent</th><th scope="col">Lost</th><th scope="col">Salvaged</th><th scope="col">Damage</th><th scope="col">Plated Damage</th><th scope="col">Finishing Blows</th><th scope="col">Income</th></tr></thead>
         <tbody id="tactical-rows"></tbody>
       </table>
     </div>
@@ -155,24 +155,24 @@ app.innerHTML = `
   <main id="mission">
     <section class="mission-heading" aria-labelledby="mission-title"><div><p class="eyebrow"><span class="signal-dot"></span> ${candidate.edition} <span class="eyebrow-line"></span> ORBITAL DEFENSE</p><h1 id="mission-title">A little space.<br class="mobile-break"> A lot to defend<span>.</span></h1></div><p class="mission-intro">A familiar crew. An unfamiliar frontier.<br>Build your defenses and hold the line.</p></section>
     <div id="launch" hidden><button id="launch-campaign" class="primary-button" aria-haspopup="dialog"></button><button id="quick-play" class="secondary-button">Quick Play</button><span id="launch-progress"></span></div>
-    <div class="mission-bar"><div class="location"><span id="location-number" class="location-number">01</span><div><span class="micro-label">YOUR DESTINATION</span><h2 id="location-name">The Canyon</h2></div><span id="location-tag" class="location-tag">FIRST CONTACT</span><button id="map-open" disabled class="destination-button" aria-haspopup="dialog"><span id="map-open-label">Change Destination</span> ${actionArrow}</button></div><div class="mission-tools">${ORIGINAL_COMPARISON ? '<button id="art-toggle" disabled class="tool" aria-label="Show original art" aria-pressed="false">◈ <span>Expedition Art</span></button>' : ""}<button id="focus-toggle" class="tool" aria-label="Enter focused view" aria-pressed="false">⛶ <span>Focus</span></button><button id="play-guide" class="tool" aria-label="Field Guide">? <span>Guide</span></button><button id="sound-toggle" aria-label="Toggle sound effects" class="tool" aria-pressed="false" title="Toggle synthesized sound effects"><b class="fx-icon" aria-hidden="true">FX</b> <span>Effects Off</span></button><button id="music-toggle" aria-label="Play ambient music" class="tool" aria-pressed="false" title="Play original ambient music"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 14V4l9-2v10M8 6l9-2" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="5" cy="15" rx="3" ry="2" fill="currentColor"/><ellipse cx="14" cy="13" rx="3" ry="2" fill="currentColor"/></svg><span>Music Off</span></button><button id="audio-mix" class="tool" aria-haspopup="dialog" aria-controls="audio-settings" aria-label="Audio Volume controls" title="Music and FX volumes"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2v16M10 2v16M15 2v16M2 7h6M7 13h6M12 6h6" stroke="currentColor" stroke-width="1.5"/></svg><span>Mix</span></button><button id="motion-toggle" aria-label="Reduce decorative animation" class="tool" aria-pressed="${reducedMotion}" title="Reduce decorative animation">◌ <span>Reduced Motion</span></button><button id="restart" aria-label="Restart" class="tool" title="Restart mission">↻ <span>Restart</span></button></div></div>
+    <div class="mission-bar"><div class="location"><span id="location-number" class="location-number">01</span><div><span class="micro-label">YOUR DESTINATION</span><h2 id="location-name">The Canyon</h2></div><span id="location-tag" class="location-tag">FIRST CONTACT</span><button id="map-open" disabled class="destination-button" aria-haspopup="dialog"><span id="map-open-label">Change Destination</span> ${actionArrow}</button></div><div class="mission-tools">${ORIGINAL_COMPARISON ? '<button id="art-toggle" disabled class="tool" aria-label="Show original art" aria-pressed="false">◈ <span>Expedition Art</span></button>' : ""}<button id="focus-toggle" class="tool" aria-label="Enter focused view" aria-pressed="false">⛶ <span>Focus</span></button><button id="play-guide" class="tool" aria-label="Field Guide">? <span>Guide</span></button><button id="sound-toggle" aria-label="Toggle sound effects" class="tool" aria-pressed="false" title="Toggle synthesized sound effects"><b class="fx-icon" aria-hidden="true">FX</b> <span>Effects Off</span></button><button id="music-toggle" aria-label="Play ambient music" class="tool" aria-pressed="false" title="Play original ambient music"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 14V4l9-2v10M8 6l9-2" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="5" cy="15" rx="3" ry="2" fill="currentColor"/><ellipse cx="14" cy="13" rx="3" ry="2" fill="currentColor"/></svg><span>Music Off</span></button><button id="audio-mix" class="tool" aria-haspopup="dialog" aria-controls="audio-settings" aria-label="Audio Volume controls" title="Music and FX volumes"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2v16M10 2v16M15 2v16M2 7h6M7 13h6M12 6h6" stroke="currentColor" stroke-width="1.5"/></svg><span>Mix</span></button><button id="motion-toggle" aria-label="Reduce decorative animation" class="tool" aria-pressed="${reducedMotion}" title="Reduce decorative animation">◌ <span>Reduced Motion</span></button><button id="restart" aria-label="Restart" class="tool" title="Restart Mission">↻ <span>Restart</span></button></div></div>
     <p id="save-warning" class="save-warning" role="status" hidden></p><p id="terrain-note" class="terrain-note">Open terrain. All nine defenders available.</p>
     <div class="play-layout">
-      <section class="battle-panel" aria-label="Mission control">
-        <div class="telemetry"><div class="telemetry-item"><span class="micro-label">SPACEBUCKS</span><strong id="credit-balance" class="credits" role="group" aria-label="230 credits available"><span aria-hidden="true">◈</span> <span id="credits">230</span></strong></div><div class="telemetry-item"><span class="micro-label">OUTPOST INTEGRITY</span><strong id="integrity" class="integrity" aria-label="3 shields remaining">◆ ◆ ◆</strong></div><div class="telemetry-item wave-item"><span class="micro-label"><span id="current-difficulty" hidden>HARD</span>WAVE <span id="wave-number">0</span> / ${MAPS.canyon.waves.length}</span><span class="wave-track" aria-hidden="true">${MAPS.canyon.waves.map((_, i) => `<i data-wave="${i + 1}"></i>`).join("")}</span></div><div class="time-controls"><button id="speed" aria-label="Switch to double speed" title="Simulation speed, independent of difficulty">1×</button><button id="pause" disabled aria-label="Pause mission">Ⅱ <span>Pause</span></button></div></div>
-        <div class="battle-scroll"><div class="board-stack"><div id="phaser" aria-hidden="true"></div><div id="battle-grid" class="battle-grid" role="grid" aria-label="Battlefield, 6 lanes and 9 columns" aria-describedby="grid-help"></div><div id="overlay" class="mission-overlay"><div class="overlay-card"><span class="overline">A TRANSMISSION FROM THE FRONTIER</span><div class="overlay-orbit">${helmet}</div><h2 id="overlay-title">Home is behind you.<br>Hold the line.</h2><p id="overlay-body">Defend the canyon through four incoming waves.<br>Deploy your crew. Keep the outpost standing.</p><div id="mode-choice" class="mode-choice"><span>Standalone · no saved stars.</span><button id="campaign-entry" class="nav-button" aria-haspopup="dialog" disabled>Explore campaign ${actionArrow}</button></div><p id="result-distinction" hidden></p><p id="mission-rating" class="mission-rating" hidden></p><button id="start" class="primary-button" disabled><span>Preparing the mission…</span> ${actionArrow}</button><button id="plan" class="secondary-button" aria-haspopup="dialog" hidden>Inspect field</button><div id="campaign-result-actions" class="campaign-result-actions" hidden><button id="campaign-next" class="secondary-button"><span id="campaign-next-label">Next mission</span> ${actionArrow}</button><button id="campaign-return" class="secondary-button">Mission control</button></div><p id="overlay-note" class="overlay-note">Pick a defender, then choose a tile. That's your first move.</p>${missionReceipt}${tacticalReportMarkup}</div></div></div></div>
+      <section class="battle-panel" aria-label="Mission Control">
+        <div class="telemetry"><div class="telemetry-item"><span class="micro-label">SPACEBUCKS</span><strong id="credit-balance" class="credits" role="group" aria-label="230 credits available"><span aria-hidden="true">◈</span> <span id="credits">230</span></strong></div><div class="telemetry-item"><span class="micro-label">OUTPOST INTEGRITY</span><strong id="integrity" class="integrity" aria-label="3 shields remaining">◆ ◆ ◆</strong></div><div class="telemetry-item wave-item"><span class="micro-label"><span id="current-difficulty" hidden>HARD</span>WAVE <span id="wave-number">0</span> / ${MAPS.canyon.waves.length}</span><span class="wave-track" aria-hidden="true">${MAPS.canyon.waves.map((_, i) => `<i data-wave="${i + 1}"></i>`).join("")}</span></div><div class="time-controls"><button id="speed" aria-label="Switch to double speed" title="Simulation speed, independent of difficulty">1×</button><button id="pause" disabled aria-label="Pause Mission">Ⅱ <span>Pause</span></button></div></div>
+        <div class="battle-scroll"><div class="board-stack"><div id="phaser" aria-hidden="true"></div><div id="battle-grid" class="battle-grid" role="grid" aria-label="Battlefield, 6 lanes and 9 columns" aria-describedby="grid-help"></div><div id="overlay" class="mission-overlay"><div class="overlay-card"><span class="overline">A TRANSMISSION FROM THE FRONTIER</span><div class="overlay-orbit">${helmet}</div><h2 id="overlay-title">Home is behind you.<br>Hold the line.</h2><p id="overlay-body">Defend the canyon through four incoming waves.<br>Deploy your crew. Keep the outpost standing.</p><div id="mode-choice" class="mode-choice"><span>Standalone · no saved stars.</span><button id="campaign-entry" class="nav-button" aria-haspopup="dialog" disabled>Explore Campaign ${actionArrow}</button></div><p id="result-distinction" hidden></p><p id="mission-rating" class="mission-rating" hidden></p><button id="start" class="primary-button" disabled><span>Preparing the mission…</span> ${actionArrow}</button><button id="plan" class="secondary-button" aria-haspopup="dialog" hidden>Inspect Field</button><div id="campaign-result-actions" class="campaign-result-actions" hidden><button id="campaign-next" class="secondary-button"><span id="campaign-next-label">Next Mission</span> ${actionArrow}</button><button id="campaign-return" class="secondary-button">Mission Control</button></div><p id="overlay-note" class="overlay-note">Pick a defender, then choose a tile. That's your first move.</p>${missionReceipt}${tacticalReportMarkup}</div></div></div></div>
         <div class="tactical-rail">
         <div id="objective-track" hidden></div>
         <div id="op-forecast" hidden></div>
         <div id="lane-alerts" role="status" aria-atomic="true"></div>
         <div id="boss-track" hidden></div>
-        <div class="wave-control"><div class="wave-copy"><p id="wave-forecast" class="wave-forecast" aria-label="Wave briefing"><span id="wave-title"></span><span id="wave-composition"></span><span id="wave-tactic"></span></p><p id="wave-timing" class="wave-timing"></p><p id="wave-risk" class="wave-risk"></p></div><button id="call-wave" class="call-wave" disabled aria-describedby="wave-timing wave-risk" aria-keyshortcuts="N">Call next wave <span>+0</span></button><button aria-describedby="field-preview" id="terrain-action" class="call-wave" hidden disabled aria-keyshortcuts="G">Field tool</button><span id="field-preview" hidden></span></div><div class="threat-strip"><p id="incoming-summary" aria-label="Incoming threats">Watching the approaches · next 5 seconds</p><div class="field-actions"><button id="salvage" class="salvage-button" aria-pressed="false" aria-label="Salvage a defender, recover 40% of its cost">⌁ Salvage <kbd>X</kbd></button><button id="field-zoom" aria-pressed="false" aria-label="Enlarge battlefield">⊕ Enlarge field</button></div></div><aside id="passed-threat" hidden aria-label="Passed firing coverage"><p id="passed-summary" role="status"></p><details id="direction-help"><summary>Why can’t they fire?</summary><p>Fresh shots travel right. The marked hostile has passed the guns’ direct firing lines. If an empty forward firing tile remains, place a gun there and check armor. Salvage can open an occupied tile, but cannot restore a firing line after the hostile passes every legal muzzle. Removing its blocker lets it advance and may cost a shield. Splash and shots already in flight may still help. Farther-right placements can defend future arrivals.</p></details></aside><div class="field-status"><span id="status"><span class="signal-dot"></span> Awaiting your command</span><span id="coverage-status" class="coverage-status"></span><span id="defense-alert" class="defense-alert"></span><span id="countdown">4 WAVES · 3 SHIELDS · ONE OUTPOST</span></div>
+        <div class="wave-control"><div class="wave-copy"><p id="wave-forecast" class="wave-forecast" aria-label="Wave briefing"><span id="wave-title"></span><span id="wave-composition"></span><span id="wave-tactic"></span></p><p id="wave-timing" class="wave-timing"></p><p id="wave-risk" class="wave-risk"></p></div><button id="call-wave" class="call-wave" disabled aria-describedby="wave-timing wave-risk" aria-keyshortcuts="N">Call Next Wave <span>+0</span></button><button aria-describedby="field-preview" id="terrain-action" class="call-wave" hidden disabled aria-keyshortcuts="G">Field Tool</button><span id="field-preview" hidden></span></div><div class="threat-strip"><p id="incoming-summary" aria-label="Incoming threats">Watching the approaches · next 5 seconds</p><div class="field-actions"><button id="salvage" class="salvage-button" aria-pressed="false" aria-label="Salvage a defender, recover 40% of its cost">⌁ Salvage <kbd>X</kbd></button><button id="field-zoom" aria-pressed="false" aria-label="Enlarge battlefield">⊕ Enlarge Field</button></div></div><aside id="passed-threat" hidden aria-label="Passed firing coverage"><p id="passed-summary" role="status"></p><details id="direction-help"><summary>Why can’t they fire?</summary><p>Fresh shots travel right. The marked hostile has passed the guns’ direct firing lines. If an empty forward firing tile remains, place a gun there and check armor. Salvage can open an occupied tile, but cannot restore a firing line after the hostile passes every legal muzzle. Removing its blocker lets it advance and may cost a shield. Splash and shots already in flight may still help. Farther-right placements can defend future arrivals.</p></details></aside><div class="field-status"><span id="status"><span class="signal-dot"></span> Awaiting your command</span><span id="coverage-status" class="coverage-status"></span><span id="defense-alert" class="defense-alert"></span><span id="countdown">4 WAVES · 3 SHIELDS · ONE OUTPOST</span></div>
         <div id="lesson" hidden><span></span><button id="counter" hidden>Choose Augie</button><button id="dismiss-lesson" aria-label="Dismiss tip">×</button></div>
         <p id="grid-help" class="grid-help"><span>On the field: <kbd>1</kbd>–<kbd>9</kbd> select crew</span><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> deploy</span><span><kbd>P</kbd> pause · <kbd>X</kbd> salvage</span><span class="touch-help">Tap crew, then a tile. Enlarge for bigger targets.</span></p></div>
         <button id="crew-jump" class="secondary-button" aria-controls="commands" aria-expanded="false">Crew ›</button>
       </section>
       <aside class="crew-panel" id="commands" aria-labelledby="crew-title">
-        <div id="command-bar"><button id="close-commands">‹ Field</button><button id="quick-salvage" aria-pressed="false">Salvage</button><button id="quick-field" hidden>Tool</button></div><div id="command-intel" aria-hidden="true"></div><div class="crew-heading"><h2 id="crew-title">Deploy your crew</h2><span id="supply-status">Supply +30 / 5s</span></div><div id="crew-pager" hidden>
+        <div id="command-bar"><button id="close-commands">‹ Field</button><button id="quick-salvage" aria-pressed="false">Salvage</button><button id="quick-field" hidden>Tool</button></div><div id="command-intel" aria-hidden="true"></div><div class="crew-heading"><h2 id="crew-title">Deploy Your Crew</h2><span id="supply-status">Supply +30 / 5s</span></div><div id="crew-pager" hidden>
         <button id="crew-prev" aria-label="Previous defenders" aria-controls="crew-list">←</button>
         <span id="crew-range" aria-live="polite" aria-atomic="true"></span>
         <button id="crew-next" aria-label="Next defenders" aria-controls="crew-list">→</button>
@@ -184,13 +184,13 @@ app.innerHTML = `
         })
         .join(
           "",
-        )}</div><div class="crew-details"><div id="selected-detail"><strong>Astro Joe</strong><span>Steady fire. Your first line of defense.</span></div><div id="upgrade-options" class="upgrade-options" role="group" aria-label="In-mission defender specializations" hidden></div><div class="crew-detail-actions"><button id="crew-stats-toggle" class="secondary-button" aria-expanded="false" aria-controls="crew-stats">Unit Stats</button></div><section id="crew-stats" popover="auto" aria-labelledby="crew-stats-title"><button class="dialog-close" aria-label="Close unit stats">×</button><span class="eyebrow">CREW READOUT</span><h3 id="crew-stats-title">Astro Joe</h3><dl></dl></section></div></aside>
+        )}</div><div class="crew-details"><div id="selected-detail"><strong>Astro Joe</strong><span>Steady fire. Your first line of defense.</span></div><div id="upgrade-options" class="upgrade-options" role="group" aria-label="In-mission defender specializations" hidden></div><div class="crew-detail-actions"><button id="crew-stats-toggle" class="secondary-button" aria-expanded="false" aria-controls="crew-stats">Unit Stats</button></div><section id="crew-stats" popover="auto" aria-labelledby="crew-stats-title"><button class="dialog-close" aria-label="Close Unit Stats">×</button><span class="eyebrow">CREW READOUT</span><h3 id="crew-stats-title">Astro Joe</h3><dl></dl></section></div></aside>
     </div>
     <div class="dispatch" id="announcement" role="status" aria-live="polite" aria-atomic="true">Select a crew member to get started.</div>
-    <footer><span><span class="footer-dot"></span> MADE FOR THE JOY OF BUILDING.</span><span>A school project, reimagined. <button id="credits-open">Meet the original team ${actionArrow}</button></span></footer>
+    <footer><span><span class="footer-dot"></span> MADE FOR THE JOY OF BUILDING.</span><span>A school project, reimagined. <button id="credits-open">Meet the Original Team ${actionArrow}</button></span></footer>
   </main>
-  <dialog id="intel-dialog" aria-labelledby="intel-title"><button class="dialog-close" data-close aria-label="Close inspection">×</button><span class="eyebrow">TACTICAL PAUSE</span><h2 id="intel-title">Field intel</h2><div id="intel-content"></div><div class="dialog-actions"><button class="primary-button" data-close>Back to pause</button></div></dialog>
-  <dialog id="guide-dialog" aria-labelledby="guide-title"><button class="dialog-close" data-close aria-label="Close field guide">×</button><span class="eyebrow">FIELD GUIDE / 001</span><h2 id="guide-title">Every outpost starts<br>with a good plan.</h2><ol><li><strong>Deploy.</strong> Choose one of nine crew cards, then click or tap an empty tile. Tanks absorb 80% of ordinary fire: ${TOWERS.tars.name} ignores plating; plasma and explosives partially pierce it. Astro Joe X and Moon Zeus hit clusters; the Frontier Flagship fires three rounds into one lane.</li><li><strong>Fund the mission.</strong> Money Bushes produce 25 credits every 6 seconds; Money Trees produce 60 every 8. The outpost provides 30 every 5 seconds while supply is online.</li><li><strong>Buy time.</strong> Asteroids block enemies. Place attackers behind them. Acid pools on Sky Bridge and The Nest prevent deployment, but aliens can cross them. Salvage returns 40% of a defender's cost.</li><li><strong>Hold the line.</strong> Clear four waves. An alien reaching the left edge costs one shield. Lose all three and the outpost falls.</li></ol><p>Tab to the field to use shortcuts. Choose crew with 1–9, move with the arrow keys and deploy with Enter or Space. P pauses, X selects salvage, and Escape cancels selection. Moving to another tab pauses the mission. N calls an eligible wave early. G activates the available field tool.</p><p><strong>Bridge escorts.</strong> In Bridge Under Siege and Crossfire a ManHunter shields other alien types within 0.9 tiles in its lane, reducing damage by 25%. Use splash to hit the escort and its group together.</p><p><strong>Plan a defense.</strong> Pause and choose Inspect field for lane health, enemy effects and upgrades. Hover or focus an empty tile to preview firing direction, splash at the nearest target, a barrier or income. In phone landscape, Crew opens beside the field.</p><p><strong>Special Operations.</strong> Win each sector’s second mission to unlock a separate operation in Campaign. Crossfire tests tight and spread formations. Blackout cuts supply for 25 seconds at a time. Containment sends twin bosses. Wins earn cosmetic commendations.</p><p><strong>Choose your pace.</strong> After a wave finishes entering, Call next wave brings the next arrival to three game seconds from now. Gain two credits per whole second saved, up to 40 per wave. Later waves move earlier by the same amount; surviving aliens stay on the field. Each wave can pay once. Lane warnings show actual arrivals in the next five game seconds: an arrow for ordinary enemies, a diamond for plated Tanks, and !! for Gargantua.</p><p><strong>Mastery.</strong> Each Normal campaign mission has an optional medal. Spending includes deployments, upgrades and field tools. Salvage restores credits without undoing spending. Randomized formations are practice. Reuse a lane seed with the same mission and difficulty to retry without changing your records.</p><p><strong>Read the field.</strong> At the left edge, ! means exposed, ◇ means a Tank needs a counter, ○ marks a sheltered alien, + marks critical health and × warns of a slam. The lane report explains each warning. Blue sparks mark resisted hits: plating or escort shelter. Mint impacts mark unresisted hits. An orange outline marks a defender taking damage; a triangle and critical label mark health below 30%. On phones, Enlarge field gives a closer view you can pan; Overview restores the whole field.</p><p><strong>Specialize and adapt.</strong> Select a deployed Astro Joe, Augie, Moon Zeus or Asteroid to inspect two paid upgrade paths; choose one per defender for this mission. Salvage returns 40% of the base price. Upgrade costs are nonrefundable. Bridge Under Siege and Heart of the Swarm offer paid field tools with G and a visible cooldown button. Review Combat Analysis after a mission for damage, spending and income by defender type.</p><h3 class="guide-subtitle">Know the invaders</h3><div class="alien-guide">${Object.entries(
+  <dialog id="intel-dialog" aria-labelledby="intel-title"><button class="dialog-close" data-close aria-label="Close inspection">×</button><span class="eyebrow">TACTICAL PAUSE</span><h2 id="intel-title">Field Intel</h2><div id="intel-content"></div><div class="dialog-actions"><button class="primary-button" data-close>Back to Pause</button></div></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><button class="dialog-close" data-close aria-label="Close Field Guide">×</button><span class="eyebrow">FIELD GUIDE / 001</span><h2 id="guide-title">Every outpost starts<br>with a good plan.</h2><ol><li><strong>Deploy.</strong> Choose one of nine crew cards, then click or tap an empty tile. Tanks absorb 80% of ordinary fire: ${TOWERS.tars.name} ignores plating; plasma and explosives partially pierce it. Astro Joe X and Moon Zeus hit clusters; the Frontier Flagship fires three rounds into one lane.</li><li><strong>Fund the Mission.</strong> Money Bushes produce 25 credits every 6 seconds; Money Trees produce 60 every 8. The outpost provides 30 every 5 seconds while supply is online.</li><li><strong>Buy Time.</strong> Asteroids block enemies. Place attackers behind them. Acid pools on Sky Bridge and The Nest prevent deployment, but aliens can cross them. Salvage returns 40% of a defender's cost.</li><li><strong>Hold the Line.</strong> Clear four waves. An alien reaching the left edge costs one shield. Lose all three and the outpost falls.</li></ol><p>Tab to the field to use shortcuts. Choose crew with 1–9, move with the arrow keys and deploy with Enter or Space. P pauses, X selects salvage, and Escape cancels selection. Moving to another tab pauses the mission. N calls an eligible wave early. G activates the available field tool.</p><p><strong>Bridge Escorts.</strong> In Bridge Under Siege and Crossfire a ManHunter shields other alien types within 0.9 tiles in its lane, reducing damage by 25%. Use splash to hit the escort and its group together.</p><p><strong>Plan a Defense.</strong> Pause and choose Inspect Field for lane health, enemy effects and upgrades. Hover or focus an empty tile to preview firing direction, splash at the nearest target, a barrier or income. In phone landscape, Crew opens beside the field.</p><p><strong>Special Operations.</strong> Win each sector’s second mission to unlock a separate operation in Campaign. Crossfire tests tight and spread formations. Blackout cuts supply for 25 seconds at a time. Containment sends twin bosses. Wins earn cosmetic commendations.</p><p><strong>Choose Your Pace.</strong> After a wave finishes entering, Call Next Wave brings the next arrival to three game seconds from now. Gain two credits per whole second saved, up to 40 per wave. Later waves move earlier by the same amount; surviving aliens stay on the field. Each wave can pay once. Lane warnings show actual arrivals in the next five game seconds: an arrow for ordinary enemies, a diamond for plated Tanks, and !! for Gargantua.</p><p><strong>Mastery.</strong> Each Normal campaign mission has an optional medal. Spending includes deployments, upgrades and field tools. Salvage restores credits without undoing spending. Randomized formations are practice. Reuse a lane seed with the same mission and difficulty to retry without changing your records.</p><p><strong>Read the Field.</strong> At the left edge, ! means exposed, ◇ means a Tank needs a counter, ○ marks a sheltered alien, + marks critical health and × warns of a slam. The lane report explains each warning. Blue sparks mark resisted hits: plating or escort shelter. Mint impacts mark unresisted hits. An orange outline marks a defender taking damage; a triangle and critical label mark health below 30%. On phones, Enlarge Field gives a closer view you can pan; Overview restores the whole field.</p><p><strong>Specialize and Adapt.</strong> Select a deployed Astro Joe, Augie, Moon Zeus or Asteroid to inspect two paid upgrade paths; choose one per defender for this mission. Salvage returns 40% of the base price. Upgrade costs are nonrefundable. Bridge Under Siege and Heart of the Swarm offer paid field tools with G and a visible cooldown button. Review Combat Analysis after a mission for damage, spending and income by defender type.</p><h3 class="guide-subtitle">Know the Invaders</h3><div class="alien-guide">${Object.entries(
     ENEMIES,
   )
     .map(
@@ -199,7 +199,7 @@ app.innerHTML = `
     )
     .join(
       "",
-    )}</div><div class="dialog-actions"><button class="primary-button" data-close>Back to the frontier ${actionArrow}</button></div></dialog>
+    )}</div><div class="dialog-actions"><button class="primary-button" data-close>Back to the Frontier ${actionArrow}</button></div></dialog>
   <dialog id="credits-dialog" aria-labelledby="credits-title"><button class="dialog-close" data-close aria-label="Close credits">×</button><span class="eyebrow">THE ORIGINAL CREW / 2019</span><h2 id="credits-title">Built together.<br>Explored further.</h2><p>The Original Astronauts vs Aliens was created for CSC 335 by <strong>Adrian Bao, Mauricio Herrera, Trey Bryant, and Tim Lukau.</strong></p><p>This browser edition is Trey's independent continuation, exploring animation, interaction, and game systems. ${ORIGINAL_COMPARISON ? "Original art is retained from the school project; its external provenance is still being documented." : "This Expedition-only prototype excludes historical school artwork. Public distribution still requires ownership and identity review."} Expedition artwork illustrates all three environments, nine defenders, and six alien types, with simulation-driven articulated motion. Frontier Flagship is an original interpretation of the school unit named Millennium Falcon; the original name and artwork remain in the school history. ${ORIGINAL_COMPARISON ? "Use the art switch to compare the illustrations with the retained school assets." : "The complete original project and contributor history remain preserved in the linked repository."}</p><div class="dialog-actions"><a class="primary-button" href="https://github.com/tr3ylbry/astronauts-vs-aliens/tree/school-project-2019" target="_blank" rel="noopener noreferrer">Explore the original project ${actionArrow}</a></div></dialog>
   <dialog id="map-dialog" aria-labelledby="map-title"><button class="dialog-close" data-close aria-label="Close destinations">×</button><span class="eyebrow">THREE ORIGINAL FRONTIERS</span><h2 id="map-title">Choose your destination.</h2><p id="map-warning">Each destination has four waves and the full original roster.</p><div class="destination-list">${(
     Object.keys(MAPS) as MapKind[]
@@ -210,11 +210,11 @@ app.innerHTML = `
     })
     .join(
       "",
-    )}</div><div class="dialog-actions"><button id="campaign-switch" class="primary-button">Campaign mission control ${actionArrow}</button><button class="secondary-button" data-close>Keep current destination</button></div></dialog>
-  <dialog id="asset-dialog" aria-labelledby="asset-title"><span class="eyebrow">MISSION RESOURCES</span><h2 id="asset-title">Preparing artwork…</h2><p id="asset-message" role="status">Your mission is paused while artwork loads.</p><progress id="asset-progress" aria-label="Loading artwork"></progress><div class="dialog-actions"><button id="asset-retry" class="primary-button" hidden>Retry artwork</button><button id="asset-cancel" class="secondary-button" hidden>Keep current mission</button></div></dialog>
+    )}</div><div class="dialog-actions"><button id="campaign-switch" class="primary-button">Campaign Mission Control ${actionArrow}</button><button class="secondary-button" data-close>Keep Current Destination</button></div></dialog>
+  <dialog id="asset-dialog" aria-labelledby="asset-title"><span class="eyebrow">MISSION RESOURCES</span><h2 id="asset-title">Preparing artwork…</h2><p id="asset-message" role="status">Your mission is paused while artwork loads.</p><progress id="asset-progress" aria-label="Loading artwork"></progress><div class="dialog-actions"><button id="asset-retry" class="primary-button" hidden>Retry Artwork</button><button id="asset-cancel" class="secondary-button" hidden>Keep Current Mission</button></div></dialog>
   ${campaignMarkup}
-  <dialog id="audio-settings" aria-labelledby="audio-settings-title"><button class="dialog-close" data-close aria-label="Close Audio Volume controls">×</button><span class="eyebrow">AUDIO / MIX</span><h3 id="audio-settings-title">Set your balance</h3><p>Adjust music and FX volumes here.</p><label for="fx-volume">FX Volume <output id="fx-volume-value" aria-hidden="true">65%</output></label><input id="fx-volume" type="range" min="0" max="100" value="65" aria-valuetext="65%"><label for="music-volume">Music Volume <output id="music-volume-value" aria-hidden="true">65%</output></label><input id="music-volume" type="range" min="0" max="100" value="65" aria-valuetext="65%"></dialog>
-  <dialog id="restart-dialog" aria-labelledby="restart-title"><span class="eyebrow">MISSION CONTROL</span><h2 id="restart-title">Start a fresh mission?</h2><p>Your current deployment and progress will be reset.</p><div class="dialog-actions"><button id="restart-cancel" class="secondary-button">Keep playing</button><button id="restart-confirm" class="primary-button">Restart mission ${actionArrow}</button></div></dialog>
+  <dialog id="audio-settings" aria-labelledby="audio-settings-title"><button class="dialog-close" data-close aria-label="Close Audio Volume controls">×</button><span class="eyebrow">AUDIO / MIX</span><h3 id="audio-settings-title">Set Your Balance</h3><p>Adjust music and FX volumes here.</p><label for="fx-volume">FX Volume <output id="fx-volume-value" aria-hidden="true">65%</output></label><input id="fx-volume" type="range" min="0" max="100" value="65" aria-valuetext="65%"><label for="music-volume">Music Volume <output id="music-volume-value" aria-hidden="true">65%</output></label><input id="music-volume" type="range" min="0" max="100" value="65" aria-valuetext="65%"></dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title"><span class="eyebrow">MISSION CONTROL</span><h2 id="restart-title">Start a fresh mission?</h2><p>Your current deployment and progress will be reset.</p><div class="dialog-actions"><button id="restart-cancel" class="secondary-button">Keep Playing</button><button id="restart-confirm" class="primary-button">Restart Mission ${actionArrow}</button></div></dialog>
 `;
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -353,7 +353,7 @@ function announce(message: string): void {
 }
 function select(kind: TowerKind | "salvage" | null, revealCard = false): void {
   if (simulation.difficulty === "no-growth" && (kind === "bush" || kind === "tree")) {
-    announce("No-growers challenge: income plants cannot be deployed. Choose an armed defender.");
+    announce("No-Growers Challenge: income plants cannot be deployed. Choose an armed defender.");
     return;
   }
   upgradeTarget = null;
@@ -806,7 +806,7 @@ function render(state: Snapshot): void {
   for (const kind of upcoming?.enemies ?? [])
     counts.set(ENEMIES[kind].name, (counts.get(ENEMIES[kind].name) ?? 0) + 1);
   get("wave-title").textContent = upcoming
-    ? `UP NEXT · ${upcoming.title} · ${upcoming.enemies.length} hostiles${upcoming.enemies.includes("tank") ? ` · ${upcoming.enemies.filter((kind) => kind === "tank").length} plated` : ""}`
+    ? `UP NEXT · ${waveTitle(upcoming.title)} · ${upcoming.enemies.length} hostiles${upcoming.enemies.includes("tank") ? ` · ${upcoming.enemies.filter((kind) => kind === "tank").length} plated` : ""}`
     : state.phase === "won"
       ? "OUTPOST SECURED · All waves cleared."
       : state.phase === "lost"
@@ -931,7 +931,7 @@ function render(state: Snapshot): void {
   pause.disabled =
     assetBusy || (state.phase !== "playing" && state.phase !== "paused");
   const pauseLabel =
-    state.phase === "paused" ? "Resume mission" : "Pause mission";
+    state.phase === "paused" ? "Resume Mission" : "Pause Mission";
   // Keep the pointer target stable across live telemetry updates.
   if (pause.getAttribute("aria-label") !== pauseLabel) {
     pause.innerHTML =
@@ -949,7 +949,7 @@ function render(state: Snapshot): void {
       card.classList.toggle("unaffordable", state.credits < TOWERS[kind].cost);
       card.classList.toggle("challenge-disabled", restricted);
       card.disabled = restricted;
-      card.title = restricted ? "No-growers challenge: income units are unavailable." : "";
+      card.title = restricted ? "No-Growers Challenge: income units are unavailable." : "";
     });
   cells.forEach((cell, i) => {
     const tower = state.towers.find(
@@ -990,7 +990,7 @@ function render(state: Snapshot): void {
   if (state.wave !== lastWave) {
     if (state.wave > 0)
       announce(
-        `Wave ${state.wave}: ${simulation.waves[state.wave - 1].title}.`,
+        `Wave ${state.wave}: ${waveTitle(simulation.waves[state.wave - 1].title)}.`,
       );
     lastWave = state.wave;
   }
@@ -1047,15 +1047,15 @@ function render(state: Snapshot): void {
           ? DIFFICULTY_DETAILS[simulation.difficulty]
           : `${mission.briefing} ${mission.tactics}`;
       if (practice) body.textContent = "Practice · Seed " + seed + " · Progress off. " + mission.briefing;
-      start.innerHTML = `<span>Begin mission</span>${actionArrow}`;
+      start.innerHTML = `<span>Begin Mission</span>${actionArrow}`;
       note.textContent =
         "Pick a defender, then choose a tile. That's your first move.";
     } else if (state.phase === "paused") {
       title.textContent = "Take a breath, trooper.";
       body.textContent =
         "The whole battlefield is on hold. Your crew will be right here.";
-      start.innerHTML = `<span>Resume mission</span>${actionArrow}`;
-      note.textContent = "Press P or Enter on Resume mission to continue.";
+      start.innerHTML = `<span>Resume Mission</span>${actionArrow}`;
+      note.textContent = "Press P or Enter on Resume Mission to continue.";
       if (!document.querySelector("dialog[open]")) start.focus();
     } else if (state.phase === "won" || state.phase === "lost") {
       title.innerHTML =
@@ -1080,7 +1080,7 @@ function render(state: Snapshot): void {
         const next = CAMPAIGN_ORDER[mission.order];
         get("campaign-next-label").textContent = next
           ? `Next: ${MISSIONS[next].title}`
-          : "Next mission";
+          : "Next Mission";
         get("campaign-next").hidden =
           state.phase !== "won" ||
           !next ||
@@ -1140,7 +1140,7 @@ function render(state: Snapshot): void {
         rows.append(tr);
       }
       const advice = debrief(simulation, get("debrief"));
-      start.innerHTML = `<span>Play again</span>${actionArrow}`;
+      start.innerHTML = `<span>Play Again</span>${actionArrow}`;
       note.textContent = ratedCampaign && state.phase === "won" && state.integrity === 3 && !objective.earned
         ? "For mastery, " + objectives[state.mission].goal.toLowerCase() : advice;
       if (
@@ -1150,7 +1150,7 @@ function render(state: Snapshot): void {
       )
         note.textContent = "All six frontiers secured. " + campaignSummary(campaignSave.progress).stars +
           "/18 stars · " + CAMPAIGN_ORDER.filter(id => records.best(id)?.medal).length + "/6 mastery medals · " +
-          commendations.earned.size + "/3 commendations. Visit Special Operations in Mission control.";
+          commendations.earned.size + "/3 commendations. Visit Special Operations in Mission Control.";
       if (ratedCampaign && state.phase === "won" && (mission.order === 2 || mission.order === 4)) {
         const unlocked = Object.values(OPERATIONS).find(item => item.host === state.mission);
         if (unlocked) note.textContent += " " + unlocked.title + " available in Special Operations.";
@@ -1283,7 +1283,7 @@ get("field-zoom").addEventListener("click", () => {
     "aria-label",
     zoomed ? "Show battlefield overview" : "Enlarge battlefield",
   );
-  get("field-zoom").textContent = zoomed ? "⊖ Overview" : "⊕ Enlarge field";
+  get("field-zoom").textContent = zoomed ? "⊖ Overview" : "⊕ Enlarge Field";
   render(simulation.snapshot());
 });
 function callNextWave(): void {
@@ -1824,7 +1824,7 @@ async function initialize(): Promise<void> {
       onReady: () => {
         ready = true;
         start.disabled = false;
-        start.innerHTML = `<span>Begin mission</span>${actionArrow}`;
+        start.innerHTML = `<span>Begin Mission</span>${actionArrow}`;
         render(simulation.snapshot());
       },
       onProgress: (fraction) => {
@@ -1847,7 +1847,7 @@ function loadFailed(): void {
   grid.inert = true;
   start.disabled = false;
   start.innerHTML =
-    '<span>Retry loading</span><span aria-hidden="true">↻</span>';
+    '<span>Retry Loading</span><span aria-hidden="true">↻</span>';
   get("overlay-title").textContent = "We lost the transmission.";
   get("overlay-body").textContent =
     "Some mission resources could not load. Check your connection and try again.";

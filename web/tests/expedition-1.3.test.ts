@@ -184,7 +184,7 @@ describe("isolated challenge badges", () => {
     vi.stubGlobal("localStorage", undefined);
     const badges = new ChallengeBadges();
     badges.award("broken-ground", "blitz");
-    expect(badges.labels("broken-ground")).toEqual(["Blitz challenge"]);
+    expect(badges.labels("broken-ground")).toEqual(["Blitz Challenge"]);
     expect(badges.warning).toContain("session");
   });
 });

@@ -33,14 +33,14 @@ test("phone navigation aligns, crew stats support tap/keyboard/hover, and both a
   await expect(panel).toBeVisible();
   await expect(panel.locator("h3")).toHaveText("Moon Zeus");
   await expect(panel.locator("dl")).toContainText(/Health\s*320/);
-  await expect(panel.locator("dl")).toContainText(/Plating bypass\s*65%/);
+  await expect(panel.locator("dl")).toContainText(/Plating Bypass\s*65%/);
   await expect(panel).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: info.outputPath("phone-unit-stats.png") });
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(page.locator('[data-tower="zeus"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator("#crew-stats-toggle").click();
-  await panel.getByRole("button", { name: "Close unit stats" }).click();
+  await panel.getByRole("button", { name: "Close Unit Stats" }).click();
   await expect(page.locator("#crew-stats-toggle")).toBeFocused();
   await page.locator("#crew-stats-toggle").hover();
   await expect(panel).toBeVisible();
@@ -97,7 +97,7 @@ test("phone navigation aligns, crew stats support tap/keyboard/hover, and both a
   await page.addStyleTag({ content: "html { zoom: 1.5; }" });
   await page.locator("#crew-stats-toggle").click();
   await expect(panel).toBeInViewport({ ratio: 1 });
-  await expect(panel.getByRole("button", { name: "Close unit stats" })).toBeInViewport();
+  await expect(panel.getByRole("button", { name: "Close Unit Stats" })).toBeInViewport();
 });
 
 test("ambient music is deferred, actually plays, stops, retries, and remains paused after backgrounding", async ({ page }) => {
@@ -176,7 +176,7 @@ test("independent Music and FX sliders share defaults and control real audio gai
   await page.keyboard.press("Escape");
   await page.locator("#start").click();
   await page.locator("#audio-mix").click();
-  await expect(page.locator("#start")).toHaveAccessibleName("Resume mission");
+  await expect(page.locator("#start")).toHaveAccessibleName("Resume Mission");
   const bank = await page.locator("#credits").innerText();
   await page.waitForTimeout(250);
   await expect(page.locator("#credits")).toHaveText(bank);
@@ -187,5 +187,5 @@ test("independent Music and FX sliders share defaults and control real audio gai
   await page.locator("#audio-mix").click();
   await expect(panel).toBeInViewport({ratio:1});
   await page.keyboard.press("Escape");
-  await expect(page.locator("#start")).toHaveAccessibleName("Resume mission");
+  await expect(page.locator("#start")).toHaveAccessibleName("Resume Mission");
 });

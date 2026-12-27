@@ -10,7 +10,7 @@ test("ordinary dialogs never resume a mission after backgrounding", async ({
   await page.goto("/");
   await page.locator("#start").click();
   for (const [opener, dialog, closer] of [
-    ["#play-guide", "#guide-dialog", "[aria-label='Close field guide']"],
+    ["#play-guide", "#guide-dialog", "[aria-label='Close Field Guide']"],
     ["#map-open", "#map-dialog", "[aria-label='Close destinations']"],
     ["#restart", "#restart-dialog", "#restart-cancel"],
     ["#audio-mix", "#audio-settings", "[aria-label='Close Audio Volume controls']"],
@@ -77,7 +77,7 @@ test("slow initial artwork reports file progress and keeps play disabled until r
   await expect(page.locator("#map-open")).toBeDisabled();
   await expect(page.locator("#art-toggle")).toBeDisabled();
   release();
-  await expect(page.locator("#start")).toHaveText(/Begin mission/);
+  await expect(page.locator("#start")).toHaveText(/Begin Mission/);
   await expect(page.locator("#start")).toBeEnabled();
 });
 

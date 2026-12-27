@@ -6,17 +6,17 @@ Development prototype based on [1.4](EXPEDITION_1_4.md) at `6af836c`. The full c
 
 In focused phone landscape, **Crew** opens the roster beside the grid. **Field** returns focus to the selected cell. The panel combines paging, Unit Stats, specializations, Salvage, available terrain tools and compact warnings. At 844 × 390 it uses the spare width beside the six lanes. Smaller screens can scroll the controls. Enlarge still provides a pannable view. Page widths use whole cards and the selected card returns after rotation.
 
-Choose **Pause → Inspect field** to open a read-only snapshot. Check next-wave spacing and expand any lane for HP, plating, escort cover, slow effects, slam status, defender health and upgrade options. Close the dialog to return to pause. Resume explicitly. No extra simulation controls are exposed.
+Choose **Pause → Inspect Field** to open a read-only snapshot. Check next-wave spacing and expand any lane for HP, plating, escort cover, slow effects, slam status, defender health and upgrade options. Close the dialog to return to pause. Resume explicitly. No extra simulation controls are exposed.
 
 ## 2. Give returning players another objective
 
-Open **Campaign → Special Operations**. Each sector's second Normal win unlocks a fixed four-wave encounter. No practice or difficulty modifiers. Play again keeps the operation. Picking another destination clears it.
+Open **Campaign → Special Operations**. Each sector's second Normal win unlocks a fixed four-wave encounter. No practice or difficulty modifiers. Play Again keeps the operation. Picking another destination clears it.
 
 | Operation | Complete first | What to watch | Commendation |
 | --- | --- | --- | --- |
-| Blackout | Canyon Escalation | Supply pays at seconds 5, 10 and 15 of every 40. Growers, calls, salvage and bounties still work during outages. | Solar reserve |
-| Crossfire | Bridge Under Siege | Two escorted columns change from 0.9 to 1.8 seconds between arrivals per lane. Save piercing support for the spread formation. | Bridge sentinel |
-| Containment | Heart of the Swarm | Two armored pushes end with twin bosses. Reinforce, block and time acid pulses. | Swarm warden |
+| Blackout | Canyon Escalation | Supply pays at seconds 5, 10 and 15 of every 40. Growers, calls, salvage and bounties still work during outages. | Solar Reserve |
+| Crossfire | Bridge Under Siege | Two escorted columns change from 0.9 to 1.8 seconds between arrivals per lane. Save piercing support for the spread formation. | Bridge Sentinel |
+| Containment | Heart of the Swarm | Two armored pushes end with twin bosses. Reinforce, block and time acid pulses. | Swarm Warden |
 
 Operation wins persist as cosmetic IDs under `ava-operations-v1`. They cannot advance the chapter, change bests, award challenge badges or earn mastery medals. Campaign reset clears this key too. No migration of existing records. Normal, standalone, Hard and challenge combat and schedules are unchanged.
 

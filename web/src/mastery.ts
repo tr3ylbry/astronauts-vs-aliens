@@ -3,22 +3,22 @@ import { CAMPAIGN_ORDER } from "./game/missions";
 import type { Snapshot } from "./game/simulation";
 
 export const objectives = {
-  "first-contact": { name: "Light footprint", goal: "Hold all shields and spend at most 850 credits." },
-  "canyon-escalation": { name: "Set the pace", goal: "Call at least two waves early and win." },
+  "first-contact": { name: "Light Footprint", goal: "Hold all shields and spend at most 850 credits." },
+  "canyon-escalation": { name: "Set the Pace", goal: "Call at least two waves early and win." },
   "broken-ground": {
-    name: "Small crew",
+    name: "Small Crew",
     goal: "Win with at most 11 deployments. Salvage still counts.",
   },
   "bridge-under-siege": {
-    name: "Traffic control",
+    name: "Traffic Control",
     goal: "Slow four moving aliens at once and hold all shields.",
   },
   "into-the-nest": {
-    name: "Leave no one behind",
+    name: "Leave No One Behind",
     goal: "Win without losing a defender to enemy attacks.",
   },
   "heart-of-the-swarm": {
-    name: "Surgical defense",
+    name: "Surgical Defense",
     goal: "Hold all shields and spend at most 1,030 credits.",
   },
 } as const;

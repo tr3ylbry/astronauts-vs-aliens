@@ -47,7 +47,10 @@ test("tactical pause is read-only and returns to manual pause", { tag: "@regress
   await page.locator("#pause").click();
   const wallet = await page.locator("#credits").textContent();
   await page.locator("#plan").click();
+  await expect(page.getByRole("dialog", { name: "Field Intel", exact: true })).toBeVisible();
   const panel = page.locator("#intel-content");
+  await expect(panel.getByRole("heading", { name: "Lane Inspection", exact: true })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /Next · Fast Company/ })).toBeVisible();
   await expect(panel.locator("details")).toHaveCount(6);
   await panel.locator("summary").first().click();
   await expect(panel).toContainText("Rapid Cadence");
@@ -140,7 +143,13 @@ test("Crossfire victory saves a commendation without changing campaign progress"
   await page.locator('[data-tower="explosive"]').click();
   for (const lane of lanes.slice(1)) await deploy(Number(lane), 3, 85);
   await page.screenshot({path:info.outputPath("columns.png")});
-  await expect(page.locator("#result-distinction")).toContainText("Bridge sentinel", {timeout: 115000});
+  await expect(page.locator("#wave-number")).toHaveText("4", {timeout: 65000});
+  await page.locator("#pause").click();
+  await page.getByRole("button", { name: "Inspect Field", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Final Wave", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Back to Pause", exact: true }).click();
+  await page.locator("#start").click();
+  await expect(page.locator("#result-distinction")).toContainText("Bridge Sentinel", {timeout: 115000});
   await expect(page.locator("#mission-rating")).toBeHidden();
   await expect(page.locator("#campaign-next")).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("ava-campaign"))).toBe(save);
@@ -148,5 +157,5 @@ test("Crossfire victory saves a commendation without changing campaign progress"
   await page.reload();
   await page.locator("#campaign-nav").click();
   await page.locator("#operations summary").click();
-  await expect(page.locator("#op-crossfire")).toContainText("Bridge sentinel");
+  await expect(page.locator("#op-crossfire")).toContainText("Bridge Sentinel");
 });

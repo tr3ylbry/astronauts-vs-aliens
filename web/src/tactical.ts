@@ -4,6 +4,12 @@ import { upgradeFor, upgradesFor } from "./game/upgrades";
 import { blackoutSupply } from "./game/operations";
 import { medalLimit, type CampaignRecords } from "./mastery";
 
+/** Keep the original wave names intact in historical simulation snapshots. */
+export function waveTitle(title: string) {
+  return title.replace(/\b[a-z]+\b/g, word =>
+    (word === "of" || word === "the") ? word : word[0].toUpperCase() + word.slice(1));
+}
+
 export function supplyStatus(elapsed: number) {
   const supply = blackoutSupply(elapsed);
   return supply.offline ? `Supply off · next +30 in ${supply.nextDelivery}s` : `Supply on · outage in ${supply.untilOutage}s`;
@@ -83,12 +89,12 @@ export function fieldIntel(game: Simulation, panel: HTMLElement) {
       const name = ENEMIES[kind].name;
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
-    panel.append(element("h3", "Next · " + s.nextWave.title + " in " + s.nextWaveIn + "s"),
+    panel.append(element("h3", "Next · " + waveTitle(s.nextWave.title) + " in " + s.nextWaveIn + "s"),
       element("p", (lanes.length ? "Heavy lanes " + lanes.join(" & ") + ". " : "") +
         [...counts].map(([name, count]) => count + " " + name).join(", ") + ". " + (s.nextWave.briefing ?? "")),
       formation(game.waves[s.nextWave.number - 1]));
-  } else panel.append(element("h3", "Final wave"));
-  panel.append(element("h3", "Lane inspection"));
+  } else panel.append(element("h3", "Final Wave"));
+  panel.append(element("h3", "Lane Inspection"));
   for (let row = 0; row < ROWS; row++) {
     const towers = s.towers.filter(t => t.row === row).sort((a,b) => a.col - b.col);
     const enemies = s.enemies.filter(e => e.row === row).sort((a,b) => a.x - b.x);

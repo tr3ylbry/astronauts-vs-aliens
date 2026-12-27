@@ -15,7 +15,7 @@ try {
   const page=await context.newPage();page.setDefaultTimeout(120000);
   await page.addInitScript(()=>{
    const w=window;w.releaseReadiness=null;
-   new MutationObserver(()=>{const s=document.querySelector('#start');if(w.releaseReadiness===null&&s&&!s.disabled&&s.textContent.includes('Begin mission'))w.releaseReadiness=performance.now();}).observe(document,{subtree:true,attributes:true,childList:true});
+   new MutationObserver(()=>{const s=document.querySelector('#start');if(w.releaseReadiness===null&&s&&!s.disabled&&/Begin [Mm]ission/.test(s.textContent))w.releaseReadiness=performance.now();}).observe(document,{subtree:true,attributes:true,childList:true});
   });
   const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');
   if(constrained){await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:75000});await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
@@ -33,6 +33,6 @@ try {
   summaries.push({variant,constrained,readyMedianMs:median(rows.map(r=>r.readyMs)),readySamples:rows.map(r=>r.readyMs),imageBytes:rows[0].imageEncodedBytes,totalTransferBytes:rows[0].totalTransferBytes,requests:rows[0].requestEntries,uniqueRequests:rows[0].uniqueRequestCount});
  }
  const afterInfo=await (await fetch(new URL('build-info.json',process.env.AVA_AFTER_URL??'http://127.0.0.1:4181/'))).json();
- const record={baselineRevision:'4507737204724009d4a9d72c9626993541a27d26',releaseBuild:afterInfo,browser:browser.version(),conditions:'Apple M5/macOS; installed Chrome; paired alternating serial fresh contexts. Normal unthrottled, constrained4×CPU/150ms/200000Bps down/75000Bps up. Readiness is actual enabled Begin mission. Counts include navigation; image bodies counted once per art URL including new SVGs, not favicon. Network bytes include transfer overhead/compression. Small desktop timing differences are descriptive/no speedup claim.',summaries,results};
+ const record={baselineRevision:'4507737204724009d4a9d72c9626993541a27d26',releaseBuild:afterInfo,browser:browser.version(),conditions:'Apple M5/macOS; installed Chrome; paired alternating serial fresh contexts. Normal unthrottled, constrained4×CPU/150ms/200000Bps down/75000Bps up. Readiness is actual enabled Begin Mission. Counts include navigation; image bodies counted once per art URL including new SVGs, not favicon. Network bytes include transfer overhead/compression. Small desktop timing differences are descriptive/no speedup claim.',summaries,results};
  fs.writeFileSync(path.join(out,'startup.json'),JSON.stringify(record,null,2)+'\n');console.log(JSON.stringify(summaries));
 }finally{await browser.close();}

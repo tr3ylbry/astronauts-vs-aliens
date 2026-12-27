@@ -21,7 +21,7 @@ test("deploy, pause without income, salvage, and restart through real controls",
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
     .click();
@@ -30,7 +30,7 @@ test("deploy, pause without income, salvage, and restart through real controls",
   ).toBeVisible();
   await expect(page.locator("#credits")).toHaveText("180");
   await page
-    .getByRole("button", { name: "Pause mission", exact: true })
+    .getByRole("button", { name: "Pause Mission", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Take a breath, trooper." }),
@@ -38,7 +38,7 @@ test("deploy, pause without income, salvage, and restart through real controls",
   await page.waitForTimeout(5500);
   await expect(page.locator("#credits")).toHaveText("180");
   await page
-    .getByRole("button", { name: "Resume mission", exact: true })
+    .getByRole("button", { name: "Resume Mission", exact: true })
     .last()
     .click();
   await expect(page.locator("#credits")).toHaveText("180");
@@ -48,9 +48,9 @@ test("deploy, pause without income, salvage, and restart through real controls",
     .click();
   await expect(page.locator("#credits")).toHaveText("200");
   await page.getByRole("button", { name: "Restart", exact: true }).click();
-  await page.getByRole("button", { name: "Restart mission" }).click();
+  await page.getByRole("button", { name: "Restart Mission" }).click();
   await expect(
-    page.getByRole("button", { name: "Begin mission" }),
+    page.getByRole("button", { name: "Begin Mission" }),
   ).toBeVisible();
   await expect(page.locator("#credits")).toHaveText("230");
   await expect(
@@ -61,7 +61,7 @@ test("deploy, pause without income, salvage, and restart through real controls",
 
 test("keyboard crew selection and arrow-key placement", { tag: "@smoke" }, async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page.keyboard.press("2");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight");
@@ -79,7 +79,7 @@ test("fits a narrow viewport and persists reduced motion", { tag: "@smoke" }, as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Begin mission" }),
+    page.getByRole("button", { name: "Begin Mission" }),
   ).toBeEnabled();
   expect(
     await page.evaluate(
@@ -92,7 +92,7 @@ test("fits a narrow viewport and persists reduced motion", { tag: "@smoke" }, as
   await expect(page.locator("html")).toHaveClass(/reduced-motion/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/reduced-motion/);
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
     .click();
@@ -110,7 +110,7 @@ test("offers retry when an art resource fails to load", { tag: "@smoke" }, async
     page.getByRole("heading", { name: "We lost the transmission." }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Retry loading" }),
+    page.getByRole("button", { name: "Retry Loading" }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Switch to double speed" }).click();
   await expect(
@@ -121,7 +121,7 @@ test("offers retry when an art resource fails to load", { tag: "@smoke" }, async
     .getByRole("button", { name: "Choose Sky Bridge", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Retry loading" }),
+    page.getByRole("button", { name: "Retry Loading" }),
   ).toBeEnabled();
 });
 
@@ -132,7 +132,7 @@ test("plays both restored maps, blocks acid placement, and resets a live mission
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Begin mission" }),
+    page.getByRole("button", { name: "Begin Mission" }),
   ).toBeEnabled();
   await expect(page.locator("[data-tower]")).toHaveCount(9);
   await page.getByRole("button", { name: "Change Destination" }).click();
@@ -140,7 +140,7 @@ test("plays both restored maps, blocks acid placement, and resets a live mission
     .getByRole("button", { name: "Choose Sky Bridge", exact: true })
     .click();
   await expect(page.locator("#location-name")).toHaveText("Sky Bridge");
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await expect(page.locator(".blocked-cell")).toHaveCount(12);
   await page
     .getByRole("gridcell", {
@@ -169,7 +169,7 @@ test("plays both restored maps, blocks acid placement, and resets a live mission
   await expect(page.locator("#map-warning")).toContainText(
     "resets your current deployment",
   );
-  await page.getByRole("button", { name: "Keep current destination" }).click();
+  await page.getByRole("button", { name: "Keep Current Destination" }).click();
   await expect(page.locator("#overlay")).toBeHidden();
   await expect(page.locator("#credits")).toHaveText("45");
   await page.getByRole("button", { name: "Change Destination" }).click();
@@ -181,7 +181,7 @@ test("plays both restored maps, blocks acid placement, and resets a live mission
   await expect(
     page.getByRole("gridcell", { name: /Lane 1, tile 1, Augie/ }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await expect(page.locator(".blocked-cell")).toHaveCount(16);
   expect(errors).toEqual([]);
 });
@@ -193,13 +193,13 @@ test("deploys the expanded crew and selects the Falcon on The Nest", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Begin mission" }),
+    page.getByRole("button", { name: "Begin Mission" }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Change Destination" }).click();
   await page
     .getByRole("button", { name: "Choose The Nest", exact: true })
     .click();
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page.keyboard.press("8");
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -227,7 +227,7 @@ test("deploys the expanded crew and selects the Falcon on The Nest", async ({
     "more credits for Frontier Flagship",
   );
   await page.getByRole("button", { name: "Restart", exact: true }).click();
-  await page.getByRole("button", { name: "Restart mission" }).click();
+  await page.getByRole("button", { name: "Restart Mission" }).click();
   await expect(page.locator("#location-name")).toHaveText("The Nest");
   await expect(page.locator("#credits")).toHaveText("230");
   expect(errors).toEqual([]);
@@ -237,7 +237,7 @@ test("field guide documents all six original invaders and resumes the game", asy
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page.getByRole("button", { name: "Field Guide" }).click();
   await expect(page.locator(".alien-guide article")).toHaveCount(6);
   for (const name of [
@@ -251,7 +251,7 @@ test("field guide documents all six original invaders and resumes the game", asy
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
-  await page.getByRole("button", { name: "Back to the frontier" }).click();
+  await page.getByRole("button", { name: "Back to the Frontier" }).click();
   await expect(page.locator("#overlay")).toBeHidden();
 });
 
@@ -261,13 +261,13 @@ test("restored roster and destinations fit a narrow screen", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Begin mission" }),
+    page.getByRole("button", { name: "Begin Mission" }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Change Destination" }).click();
   await page
     .getByRole("button", { name: "Choose The Nest", exact: true })
     .click();
-  await page.getByRole("button", { name: "Begin mission" }).click();
+  await page.getByRole("button", { name: "Begin Mission" }).click();
   await page.locator('[data-tower="startrell"]').click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -290,7 +290,7 @@ test("focused desktop controls fit the viewport and the art comparison preserves
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await expect(page.locator("body")).toHaveClass(/focused-play/);
   await expect(page.locator(".site-header")).toBeHidden();
@@ -332,7 +332,7 @@ test("focused desktop controls fit the viewport and the art comparison preserves
     .click();
   await expect(page.locator("html")).not.toHaveClass(/original-art/);
   await page
-    .getByRole("button", { name: "Pause mission", exact: true })
+    .getByRole("button", { name: "Pause Mission", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Show original art", exact: true })
@@ -342,7 +342,7 @@ test("focused desktop controls fit the viewport and the art comparison preserves
     .click();
   await page.locator("#pause").click();
   await expect(
-    page.getByRole("button", { name: "Pause mission", exact: true }),
+    page.getByRole("button", { name: "Pause Mission", exact: true }),
   ).toBeEnabled();
   await expect(page.locator('[data-art-tower="astro"]')).toHaveCSS(
     "background-image",
@@ -358,7 +358,7 @@ test("focused desktop controls fit the viewport and the art comparison preserves
   await expect(page.locator(".alien-guide")).toContainText(
     "Plating absorbs 80%",
   );
-  await page.getByRole("button", { name: "Back to the frontier" }).click();
+  await page.getByRole("button", { name: "Back to the Frontier" }).click();
   await page
     .getByRole("button", { name: "Leave focused view", exact: true })
     .click();
@@ -372,7 +372,7 @@ test("phone overview shows the entire field and scrolls the crew to keyboard sel
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   const bounds = await page.locator(".board-stack").boundingBox();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -399,11 +399,11 @@ test("keyboard wave call awards once, warns from the changed schedule, and pause
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await expect(page.locator("#call-wave")).toBeDisabled();
   await page.keyboard.press("n");
-  await expect(page.locator("#announcement")).toContainText("First contact");
+  await expect(page.locator("#announcement")).toContainText("First Contact");
   for (let lane = 1; lane <= 4; lane++)
     await page
       .getByRole("gridcell", {
@@ -432,7 +432,7 @@ test("keyboard wave call awards once, warns from the changed schedule, and pause
     before,
   );
   await page
-    .getByRole("button", { name: "Pause mission", exact: true })
+    .getByRole("button", { name: "Pause Mission", exact: true })
     .click();
   const bank = await page.locator("#credits").textContent();
   const warnings = await page.locator("#incoming-summary").textContent();
@@ -441,12 +441,12 @@ test("keyboard wave call awards once, warns from the changed schedule, and pause
   await expect(page.locator("#credits")).toHaveText(bank!);
   await expect(page.locator("#incoming-summary")).toHaveText(warnings!);
   await page
-    .getByRole("button", { name: "Resume mission", exact: true })
+    .getByRole("button", { name: "Resume Mission", exact: true })
     .last()
     .click();
   await expect(page.locator("#wave-number")).toHaveText("2");
   await page.getByRole("button", { name: "Restart", exact: true }).click();
-  await page.getByRole("button", { name: "Restart mission" }).click();
+  await page.getByRole("button", { name: "Restart Mission" }).click();
   await expect(page.locator("#credits")).toHaveText("230");
   await expect(page.locator("#wave-number")).toHaveText("0");
   await expect(page.locator("#incoming-summary")).toContainText(
@@ -461,7 +461,7 @@ test("phone zoom and every crew card remain usable with complete unit details", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   for (const kind of [
     "astro",
@@ -515,7 +515,7 @@ test("missing Expedition artwork uses the same recoverable loading failure", asy
   await page.route("**/art/expedition/scout-animation.webp", (route) => route.abort());
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Retry loading", exact: true }),
+    page.getByRole("button", { name: "Retry Loading", exact: true }),
   ).toBeEnabled();
   await expect(
     page.getByRole("heading", { name: "We lost the transmission." }),

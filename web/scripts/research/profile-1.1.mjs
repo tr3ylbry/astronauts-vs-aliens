@@ -42,7 +42,7 @@ try {
               window.__readiness11 === null &&
               start &&
               !start.disabled &&
-              /Begin mission/.test(start.textContent)
+              /Begin [Mm]ission/.test(start.textContent)
             )
               window.__readiness11 = performance.now();
           }).observe(document, {
@@ -232,7 +232,7 @@ try {
     await page.waitForTimeout(100);
     await page.locator("#restart").click();
     await page.locator("#restart-confirm").click();
-    await page.waitForFunction(() => document.querySelector("#start").textContent.includes("Begin mission"));
+    await page.waitForFunction(() => /Begin [Mm]ission/.test(document.querySelector("#start").textContent));
     await capture(`restart-${cycle + 1}`);
   }
   await writeFile(
