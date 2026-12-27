@@ -280,7 +280,7 @@ test("active campaign navigation is explicit and backgrounded dialogs never auto
   const bank = await page.locator("#credits").innerText();
   await page.locator('[data-review="canyon-escalation"]').click();
   await expect(page.locator("#campaign-launch")).toContainText(
-    "Abandon current mission",
+    "Abandon Current Mission",
   );
   await page.locator("#campaign-dialog").press("Escape");
   await expect(page.locator("#credits")).toHaveText(bank);

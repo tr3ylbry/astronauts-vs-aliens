@@ -86,10 +86,10 @@ test("Mix owns only its running pause across rapid reopen, native Escape, destin
   await expect(page.locator("#status")).toHaveText("Mission paused");
   await page.locator("#map-open").click();
   await page.locator('[data-map="bridge"]').click();
-  await expect(page.locator("#start")).toHaveAccessibleName("Begin mission");
+  await expect(page.locator("#start")).toHaveAccessibleName("Begin Mission");
   await page.locator("#audio-mix").click();
   await page.keyboard.press("Escape");
-  await expect(page.locator("#start")).toHaveAccessibleName("Begin mission");
+  await expect(page.locator("#start")).toHaveAccessibleName("Begin Mission");
 });
 
 test("a pending music download can be canceled and retried with one active audio source across restart and destination changes", async ({ page }) => {

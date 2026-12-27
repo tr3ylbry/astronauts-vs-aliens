@@ -11,7 +11,7 @@ interface RenderState {
 declare global {
   interface Window {
     tacticalLab: {
-      step(seconds: number): void; pause(): void; resume(): void;
+      step(seconds: number): Promise<void>; pause(): void; resume(): void;
       reduce(value: boolean): void; art(value: string): Promise<void>;
       restart(): void; destroy(): void; inspect(): RenderState;
       upgrade(): {ok: boolean; message: string};
@@ -26,8 +26,7 @@ test("Moon Zeus cannon recoils on a real shot and holds still with reduced motio
   await expect.poll(() => page.evaluate(() => window.tacticalLab.inspect().arms.length)).toBe(1);
   await page.evaluate(() => window.tacticalLab.step(7.25));
   // Sample only after Phaser has consumed the shot on a rendered frame.
-  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() =>
-    requestAnimationFrame(() => { window.tacticalLab.step(0.05); resolve(); }))));
+  await page.evaluate(() => window.tacticalLab.step(0.05));
   const angle = () => page.evaluate(() => window.tacticalLab.inspect().arms[0].angle);
   await expect.poll(angle).toBeLessThan(-1);
   await page.locator("#field").screenshot({path: info.outputPath("zeus-firing.png")});
@@ -46,7 +45,6 @@ test("defender articulation render fixture preserves joints through fire, pause,
   await page.evaluate(() => window.tacticalLab.step(7.2));
   // Let the production renderer consume real shot events before stepping recoil.
   await expect.poll(() => page.evaluate(() => window.tacticalLab.inspect().elapsed)).toBeCloseTo(7.2);
-  await page.waitForTimeout(100);
   await page.evaluate(() => window.tacticalLab.step(0.05));
   await expect.poll(() => page.evaluate(() => window.tacticalLab.inspect().arms.every((s) => Math.abs(s.angle) > 1))).toBe(true);
   const state = await page.evaluate(() => window.tacticalLab.inspect());
@@ -61,7 +59,6 @@ test("defender articulation render fixture preserves joints through fire, pause,
   await page.evaluate(() => window.tacticalLab.pause());
   const paused = await page.evaluate(() => window.tacticalLab.inspect());
   await page.evaluate(() => window.tacticalLab.step(10));
-  await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.tacticalLab.inspect())).toEqual(paused);
   await page.evaluate(() => { window.tacticalLab.resume(); window.tacticalLab.reduce(true); });
   await expect.poll(() => page.evaluate(() => window.tacticalLab.inspect().arms.every((s) => s.angle === 0))).toBe(true);
@@ -109,8 +106,7 @@ test("demolition and rapid-fire weapons articulate on their individual shot cloc
   await page.evaluate(() => window.tacticalLab.step(0.05));
   await expect.poll(async () => (await arms())[1].angle).toBeLessThan(-1);
   await page.evaluate(() => window.tacticalLab.step(0.05));
-  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() =>
-    requestAnimationFrame(() => { window.tacticalLab.step(0.05); resolve(); }))));
+  await page.evaluate(() => window.tacticalLab.step(0.05));
   await expect.poll(async () => (await arms())[0].angle).toBeLessThan(-1);
   await page.locator("#field").screenshot({path:info.outputPath("squad.png")});
   await page.evaluate(() => window.tacticalLab.reduce(true));

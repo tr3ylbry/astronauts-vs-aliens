@@ -107,7 +107,7 @@ test('release projectile loading failure retries without historical fallback or 
   await page.goto('/');
   await expect(page.locator('#overlay-title')).toHaveText('We lost the transmission.');
   await expect(page.locator('#art-toggle')).toHaveCount(0);
-  fail=false;await page.locator('#start').click();await expect(page.locator('#start')).toContainText('Begin mission');
+  fail=false;await page.locator('#start').click();await expect(page.locator('#start')).toContainText('Begin Mission');
   await expect(page.locator('#start')).toBeEnabled();
   expect(paths.some(p=>/^\/art\/projectile-/.test(p))).toBe(false);
 });

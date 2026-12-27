@@ -133,7 +133,7 @@ try {
             window.__perf05.playable === null &&
             start &&
             !start.disabled &&
-            /Begin mission/.test(start.textContent)
+            /Begin [Mm]ission/.test(start.textContent)
           )
             window.__perf05.playable = performance.now();
         };

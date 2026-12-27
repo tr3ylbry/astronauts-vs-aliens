@@ -6,15 +6,15 @@ export type Difficulty = "normal" | "hard" | "no-growth" | "lean-start" | "blitz
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   normal: "Normal",
   hard: "Hard",
-  "no-growth": "No-growers challenge",
-  "lean-start": "Lean launch challenge",
-  blitz: "Blitz challenge",
+  "no-growth": "No-Growers Challenge",
+  "lean-start": "Lean Launch Challenge",
+  blitz: "Blitz Challenge",
 };
 export const DIFFICULTY_DETAILS: Record<Difficulty, string> = {
   normal: "The established campaign. Shield-based stars and unlocks are saved. Optional challenges do not change Normal progress.",
   hard: "Hard prototype: compact lane relays from wave 2, with more Sprinters and plated Tanks. Same health, damage, 230 credits and three shields. Results do not award or save campaign stars. Speed remains a separate 1×/2× control.",
-  "no-growth": "No-growers: income plants cannot deploy. Supply and alien bounties remain; plan your defense carefully. No campaign stars or unlocks.",
-  "lean-start": "Lean launch: start with 180 credits rather than 230. All defenders stay available. No campaign stars or unlocks.",
+  "no-growth": "No-Growers: income plants cannot deploy. Supply and alien bounties remain; plan your defense carefully. No campaign stars or unlocks.",
+  "lean-start": "Lean Launch: start with 180 credits rather than 230. All defenders stay available. No campaign stars or unlocks.",
   blitz: "Blitz: waves 2–4 arrive at 75% of their usual wait after the first wave. All enemy stats, opening credits and counts stay the same. No campaign stars or unlocks.",
 };
 /** Existing wave entries and enemy roles are preserved; only later start times contract. */

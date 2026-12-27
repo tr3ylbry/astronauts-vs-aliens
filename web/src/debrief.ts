@@ -50,7 +50,8 @@ export function debrief(game: Simulation, panel: HTMLElement) {
     ? "No plating counter survived in lane " + (unarmored.row + 1) + " at breach. Protect Augie behind a barrier."
     : first ? "Reinforce lane " + (first.row + 1) + " before " + Math.floor(first.elapsed) + "s. Try a barrier ahead of your guns."
     : best + " · All shields held.";
-  panel.append(paragraph(advice), paragraph("Cumulative credits · income incl. salvage / spending"));
+  if (first) panel.append(paragraph(advice));
+  panel.append(paragraph("Cumulative credits · income incl. salvage / spending"));
   const chart = document.createElement("div");
   chart.className = "balance-chart";
   const peak = Math.max(1, ...ledger.flatMap(p => [p.income, p.spent]));

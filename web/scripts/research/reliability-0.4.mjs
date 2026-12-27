@@ -85,7 +85,7 @@ try {
       const started = Date.now();
       await page.goto(baseURL);
       await page
-        .getByRole("button", { name: "Begin mission", exact: true })
+        .getByRole("button", { name: /^Begin [Mm]ission$/ })
         .waitFor();
       if (!(await page.locator("#start").isEnabled())) throw Error("Not ready");
       const firstPlayableMs = Date.now() - started;

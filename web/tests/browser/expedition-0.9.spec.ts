@@ -189,14 +189,14 @@ test("failed pilot atlas uses the existing retry path and defers other environme
   await page.route("**/sprinter-animation.webp", (r) => r.abort());
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Retry loading", exact: true }),
+    page.getByRole("button", { name: "Retry Loading", exact: true }),
   ).toBeEnabled();
   await page.unroute("**/sprinter-animation.webp");
   await page
-    .getByRole("button", { name: "Retry loading", exact: true })
+    .getByRole("button", { name: "Retry Loading", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Begin mission", exact: true }),
+    page.getByRole("button", { name: "Begin Mission", exact: true }),
   ).toBeEnabled();
   expect(
     requests.some(

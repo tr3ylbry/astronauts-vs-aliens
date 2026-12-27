@@ -20,7 +20,7 @@ test("defers comparison and other environments, then caches completed art transi
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Begin mission", exact: true }),
+    page.getByRole("button", { name: "Begin Mission", exact: true }),
   ).toBeEnabled();
   expect(requests).not.toContain("/art/astro-joe-idle.png");
   expect(requests).not.toContain("/art/tank-walk.png");
@@ -60,7 +60,7 @@ test("slow artwork pauses live play and commits the style only after the require
   });
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -90,7 +90,7 @@ test("failed comparison can cancel or retry without resetting a paused mission",
   );
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -102,23 +102,23 @@ test("failed comparison can cancel or retry without resetting a paused mission",
     page.getByRole("heading", { name: "Artwork did not arrive." }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Keep current mission", exact: true })
+    .getByRole("button", { name: "Keep Current Mission", exact: true })
     .click();
   await expect(page.locator("html")).not.toHaveClass(/original-art/);
   await expect(page.locator("#credits")).toHaveText(bank);
   await page.locator("#art-toggle").click();
   await expect(
-    page.getByRole("button", { name: "Retry artwork", exact: true }),
+    page.getByRole("button", { name: "Retry Artwork", exact: true }),
   ).toBeVisible();
   fail = false;
   await page
-    .getByRole("button", { name: "Retry artwork", exact: true })
+    .getByRole("button", { name: "Retry Artwork", exact: true })
     .click();
   await expect(page.locator("html")).toHaveClass(/original-art/);
   await expect(page.locator("#credits")).toHaveText(bank);
   await expect(page.locator("#pause")).toHaveAttribute(
     "aria-label",
-    "Resume mission",
+    "Resume Mission",
   );
   await expect(
     page.getByRole("gridcell", { name: /Lane 1, tile 1, Astro Joe/ }),
@@ -134,7 +134,7 @@ test("failed destination resources preserve the existing map and a retry prepare
   );
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -146,7 +146,7 @@ test("failed destination resources preserve the existing map and a retry prepare
   ).toBeVisible();
   await expect(page.locator("#location-name")).toHaveText("The Canyon");
   await page
-    .getByRole("button", { name: "Keep current mission", exact: true })
+    .getByRole("button", { name: "Keep Current Mission", exact: true })
     .click();
   await expect(
     page.getByRole("gridcell", { name: /Lane 1, tile 1, Astro Joe/ }),
@@ -157,7 +157,7 @@ test("failed destination resources preserve the existing map and a retry prepare
   await expect(page.locator("#asset-dialog")).not.toBeVisible();
   await expect(page.locator("#location-name")).toHaveText("Sky Bridge");
   await expect(page.locator("#credits")).toHaveText("230");
-  await expect(page.locator("#start")).toHaveText(/Begin mission/);
+  await expect(page.locator("#start")).toHaveText(/Begin Mission/);
 });
 
 test("first-play guidance distinguishes firing coverage, income timing and salvage value", { tag: "@dev-only" }, async ({
@@ -168,11 +168,11 @@ test("first-play guidance distinguishes firing coverage, income timing and salva
     "Cover all six lanes",
   );
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page.locator('[data-tower="bush"]').click();
   await page.locator("#crew-stats-toggle").click();
-  await expect(page.locator("#crew-stats dl")).toContainText(/Gross payback\s*18s/);
+  await expect(page.locator("#crew-stats dl")).toContainText(/Gross Payback\s*18s/);
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-tower="bush"]')).toHaveAttribute("aria-pressed", "true");
   await page
@@ -214,7 +214,7 @@ test.describe("emulated touch", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page
-      .getByRole("button", { name: "Begin mission", exact: true })
+      .getByRole("button", { name: "Begin Mission", exact: true })
       .tap();
     for (const id of [
       "art-toggle",
@@ -252,7 +252,7 @@ test.describe("emulated touch", () => {
       ),
     ).toBe(true);
     await page.locator("#pause").tap();
-    await expect(page.locator("#start")).toHaveText(/Resume mission/);
+    await expect(page.locator("#start")).toHaveText(/Resume Mission/);
     await page.locator("#pause").tap();
     await page.locator("#restart").tap();
     await page.locator("#restart-confirm").tap();
@@ -274,7 +274,7 @@ test("audio can be enabled and disabled by a user gesture", { tag: "@smoke" }, a
     "true",
   );
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
@@ -295,14 +295,14 @@ test("mission receipts explain actual spending and reset with the mission", asyn
   test.setTimeout(75_000);
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   await page
     .getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true })
     .click();
   await page.locator("#speed").click();
   await expect(
-    page.getByRole("button", { name: "Play again", exact: true }),
+    page.getByRole("button", { name: "Play Again", exact: true }),
   ).toBeVisible({ timeout: 35000 });
   await expect(page.locator("#mission-receipt")).toBeVisible();
   await page.locator("#mission-receipt summary").click();
@@ -316,7 +316,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     ledger.getByRole("columnheader", { name: "Spacebucks" }),
   ).toBeVisible();
   await expect(
-    ledger.getByRole("row", { name: "Crew purchases −50", exact: true }),
+    ledger.getByRole("row", { name: "Crew Purchases −50", exact: true }),
   ).toBeVisible();
   const amounts = await ledger.locator("td").allTextContents();
   const values = amounts.map((amount) => Number(amount.replace("−", "-")));
@@ -345,7 +345,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     // The receipt alone can now fit in portrait. Exercise genuine overflow with
     // both reports, then verify the individual receipt's last row as well.
     const tactics = page.locator("#tactical-report summary");
-    await tactics.click();
+    await tactics.press("Enter");
     const bounds = await page
       .locator("#mission-receipt")
       .evaluate((receipt) => {
@@ -365,12 +365,12 @@ test("mission receipts explain actual spending and reset with the mission", asyn
       canScroll: true,
       scrollable: true,
     });
-    await tactics.click();
+    await tactics.press("Enter");
     await ledger
-      .getByRole("rowheader", { name: "Ending balance", exact: true })
+      .getByRole("rowheader", { name: "Ending Balance", exact: true })
       .scrollIntoViewIfNeeded();
     await expect(
-      ledger.getByRole("rowheader", { name: "Ending balance", exact: true }),
+      ledger.getByRole("rowheader", { name: "Ending Balance", exact: true }),
     ).toBeInViewport();
     if (viewport.width === 390)
       await page
@@ -406,7 +406,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     const report = await page.locator("#tactical-report").boundingBox();
     expect(report!.x).toBeGreaterThanOrEqual(overlay!.x);
     expect(report!.x + report!.width).toBeLessThanOrEqual(overlay!.x + overlay!.width + 1);
-    await page.screenshot({path: info.outputPath(`combat-report-${viewport.width}.png`), fullPage: true});
+    await page.locator("#overlay").screenshot({path: info.outputPath(`combat-report-${viewport.width}.png`)});
   }
   await page.locator("#start").click();
   await expect(page.locator("#mission-receipt")).not.toBeVisible();
@@ -420,7 +420,7 @@ test("repeated presentation and mission lifecycles retain one canvas and working
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Begin mission", exact: true })
+    .getByRole("button", { name: "Begin Mission", exact: true })
     .click();
   for (let cycle = 0; cycle < 3; cycle++) {
     await page.locator("#pause").click();

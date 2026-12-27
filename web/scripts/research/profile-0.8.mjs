@@ -40,7 +40,7 @@ try {
               window.__readiness08 === null &&
               start &&
               !start.disabled &&
-              /Begin mission/.test(start.textContent)
+              /Begin [Mm]ission/.test(start.textContent)
             )
               window.__readiness08 = performance.now();
           }).observe(document, {

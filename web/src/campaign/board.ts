@@ -1,3 +1,5 @@
+import { OPERATIONS, operationIds, type OperationId } from "../game/operations";
+import { formation, waveTitle } from "../tactical";
 import { objectives, parseSeed } from "../mastery";
 import type { CampaignRecords } from "../mastery";
 import { ENEMIES } from "../game/content";
@@ -17,7 +19,7 @@ import type { Difficulty } from "../game/challenges";
 // Trusted authored content only. Saved values are assigned through textContent below.
 export const campaignMarkup = `
 <dialog id="campaign-dialog" aria-labelledby="campaign-title">
-  <button class="dialog-close" data-close aria-label="Close mission control">×</button>
+  <button class="dialog-close" data-close aria-label="Close Mission Control">×</button>
   <p class="eyebrow">EXPEDITION / CHAPTER ONE</p>
   <h2 id="campaign-title" tabindex="-1">Chart a path.<br>Hold every frontier.</h2>
   <p id="campaign-progress" role="status"></p>
@@ -25,7 +27,11 @@ export const campaignMarkup = `
   <p id="campaign-save-warning" class="save-warning" role="status" hidden></p>
   <p id="campaign-active-note"></p>
   <div id="campaign-sectors">
-    <details id="campaign-records"><summary>Campaign statistics</summary><p id="record-summary"></p><ul id="record-list"></ul></details>
+    <details id="operations"><summary>Special Operations <span id="commendation-count"></span></summary>
+      <p>Secure both missions in a sector to unlock its operation. Win a commendation without changing stars or mastery.</p>
+      ${operationIds.map(id => `<article><button class="secondary-button" data-operation="${id}" aria-describedby="op-${id}">${OPERATIONS[id].title}</button><span id="op-${id}"></span></article>`).join("")}
+    </details>
+    <details id="campaign-records"><summary>Campaign Statistics</summary><p id="record-summary"></p><ul id="record-list"></ul></details>
     <nav class="sector-route" aria-label="Jump to sector">${(Object.keys(ENVIRONMENTS) as MapKind[]).map(key =>
       `<button data-jump="${key}"><img data-sector-art="${key}" alt=""><span>${ENVIRONMENTS[key].name}</span><small id="route-${key}"></small></button>`
     ).join("")}</nav>${(Object.keys(ENVIRONMENTS) as MapKind[])
@@ -38,7 +44,7 @@ export const campaignMarkup = `
       )
         .map((id) => {
           const mission = MISSIONS[id];
-          return `<article class="campaign-card" data-mission-card="${id}"><div class="campaign-card-top"><span class="mission-index">${String(mission.order).padStart(2, "0")}</span><span id="rating-${id}" class="card-rating"></span></div><h4>${mission.title}</h4><p>${mission.description}</p><p class="medal" id="medal-${id}"></p><p class="badges" id="badges-${id}"></p><p id="state-${id}" class="card-state"></p><button data-review="${id}" class="secondary-button" aria-describedby="state-${id}"><span data-review-label>Review mission ${String(mission.order).padStart(2, "0")}</span> ${actionArrow}</button></article>`;
+          return `<article class="campaign-card" data-mission-card="${id}"><div class="campaign-card-top"><span class="mission-index">${String(mission.order).padStart(2, "0")}</span><span id="rating-${id}" class="card-rating"></span></div><h4>${mission.title}</h4><p>${mission.description}</p><p class="medal" id="medal-${id}"></p><p class="badges" id="badges-${id}"></p><p id="state-${id}" class="card-state"></p><button data-review="${id}" class="secondary-button" aria-describedby="state-${id}"><span data-review-label>Review Mission ${String(mission.order).padStart(2, "0")}</span> ${actionArrow}</button></article>`;
         })
         .join("")}</div>
     </section>`,
@@ -48,24 +54,25 @@ export const campaignMarkup = `
     <header class="mission-banner"><img id="briefing-art" alt=""><div><p id="briefing-number" class="eyebrow"></p><h3 id="briefing-title" tabindex="-1"></h3></div></header>
     <p id="briefing-copy"></p>
     <p id="briefing-objective"></p>
-    <details id="briefing-intel"><summary>Wave roster &amp; tactics</summary><p id="briefing-tactics"></p><ol id="briefing-waves"></ol></details>
-    <div id="difficulty-choice" class="difficulty-choice"><label for="difficulty">Difficulty</label><select id="difficulty" aria-describedby="difficulty-description"><option value="normal">Normal · saved progress</option><option value="hard">Hard challenge · First Contact only</option><option value="no-growth">No-growers · no income units</option><option value="lean-start">Lean launch · 180 credits</option><option value="blitz">Blitz · tighter wave spacing</option></select><p id="difficulty-description"></p></div>
-    <label class="practice"><input id="randomize" type="checkbox"> Randomized formation · practice</label>
+    <details id="briefing-intel"><summary>Wave Roster &amp; Tactics</summary><p id="briefing-tactics"></p><ol id="briefing-waves"></ol></details>
+    <div id="difficulty-choice" class="difficulty-choice"><label for="difficulty">Difficulty</label><select id="difficulty" aria-describedby="difficulty-description"><option value="normal">Normal · saved progress</option><option value="hard">Hard Challenge · First Contact only</option><option value="no-growth">No-Growers · no income units</option><option value="lean-start">Lean Launch · 180 credits</option><option value="blitz">Blitz · tighter wave spacing</option></select><p id="difficulty-description"></p></div>
+    <label class="practice"><input id="randomize" type="checkbox"> Randomized Formation · practice</label>
     <div id="practice-controls" hidden>
-      <label for="formation-seed">Lane seed</label><input id="formation-seed" type="text" inputmode="numeric" maxlength="10" aria-describedby="seed-help">
+      <label for="formation-seed">Lane Seed</label><input id="formation-seed" type="text" inputmode="numeric" maxlength="10" aria-describedby="seed-help">
       <button id="roll-seed" type="button" class="secondary-button">Shuffle</button>
       <p id="seed-help">Enter 0–4294967295. Retry keeps this seed. Practice saves no progress.</p>
     </div>
     <p id="campaign-resources" class="campaign-rule">Four waves · 230 starting credits · 3 shields · all nine defenders.</p>
     <p id="briefing-warning"></p>
-    <div class="dialog-actions"><button id="campaign-back" class="secondary-button">Back to missions</button><button id="campaign-launch" class="primary-button"><span id="campaign-launch-label">Begin Mission</span> ${actionArrow}</button></div>
+    <div class="dialog-actions"><button id="campaign-back" class="secondary-button">Back to Missions</button><button id="campaign-launch" class="primary-button"><span id="campaign-launch-label">Begin Mission</span> ${actionArrow}</button></div>
   </section>
-  <div class="campaign-footer"><button id="campaign-standalone" class="secondary-button">Standalone destinations ${actionArrow}</button><button id="campaign-reset" class="nav-button">Reset campaign progress</button></div>
+  <div class="campaign-footer"><button id="campaign-standalone" class="secondary-button">Standalone Destinations ${actionArrow}</button><button id="campaign-reset" class="nav-button">Reset Campaign Progress</button></div>
   <p class="campaign-rule">Progress is saved only in this browser. In-progress missions are not saved.</p>
 </dialog>
-<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep progress</button><button id="campaign-reset-confirm" class="primary-button">Reset campaign progress</button></div></dialog>`;
+<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, commendations, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep Progress</button><button id="campaign-reset-confirm" class="primary-button">Reset Campaign Progress</button></div></dialog>`;
 
 export class CampaignBoard {
+  operation?: OperationId;
   selected: MissionId | null = null;
   private get = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
@@ -85,6 +92,10 @@ export class CampaignBoard {
     });
     this.get("roll-seed").addEventListener("click", () => this.shuffle());
     this.get("formation-seed").addEventListener("input", () => this.validateSeed());
+    for (const id of operationIds) {
+      const button = this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${id}"]`)!;
+      button.addEventListener("click", () => this.review(OPERATIONS[id].host, id));
+    }
     for (const id of CAMPAIGN_ORDER)
       this.get<HTMLButtonElement>(`state-${id}`)
         .closest("article")!
@@ -110,8 +121,17 @@ export class CampaignBoard {
     warning: string,
     active: boolean,
     currentTitle: string,
+    awards: ReadonlySet<OperationId>,
   ): void {
     const summary = campaignSummary(progress);
+    this.get("commendation-count").textContent = awards.size + "/" + operationIds.length + " commendations";
+    for (const id of operationIds) {
+      const op = OPERATIONS[id];
+      const locked = !progress.best[op.host];
+      this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${id}"]`)!.disabled = locked;
+      this.get("op-" + id).textContent = locked ? "Complete " + MISSIONS[op.host].title
+        : awards.has(id) ? "★ " + op.commendation + " · Replay" : op.briefing;
+    }
     const list = this.get("record-list");
     list.replaceChildren();
     let medals = 0;
@@ -141,7 +161,7 @@ export class CampaignBoard {
     notice.hidden = !warning;
     notice.textContent = warning;
     this.get("campaign-active-note").textContent = active
-      ? `${currentTitle} is paused. Closing mission control keeps your deployment. Beginning another mission abandons it after confirmation.`
+      ? `${currentTitle} is paused. Closing Mission Control keeps your deployment. Beginning another mission abandons it after confirmation.`
       : "Choose an available mission to review its briefing. Original destinations are always available in standalone play.";
     for (const id of CAMPAIGN_ORDER) {
       const result = progress.best[id];
@@ -162,13 +182,13 @@ export class CampaignBoard {
       card.classList.toggle("locked-mission", !unlocked);
       card.querySelector<HTMLButtonElement>("button")!.disabled = !unlocked;
       card.querySelector<HTMLElement>("[data-review-label]")!.textContent =
-        `${result ? "Replay" : "Review"} mission ${String(MISSIONS[id].order).padStart(2, "0")}`;
+        `${result ? "Replay" : "Review"} Mission ${String(MISSIONS[id].order).padStart(2, "0")}`;
     }
     this.get("briefing-warning").textContent = active
       ? "This starts a fresh deployment. Your current mission will be abandoned. Saved stars are kept."
       : "";
     this.get("campaign-launch-label").textContent = active
-      ? "Abandon current mission & begin"
+      ? "Abandon Current Mission & Begin"
       : "Begin Mission";
     const base = import.meta.env.BASE_URL;
     document
@@ -179,7 +199,9 @@ export class CampaignBoard {
         if (!image.getAttribute("src")) image.src = `${base}art/${file}`;
       });
   }
-  review(id: MissionId): void {
+  review(id: MissionId, special?: OperationId): void {
+    this.operation = special;
+    const op = special && OPERATIONS[special];
     this.selected = id;
     this.get("campaign-dialog").setAttribute("aria-labelledby", "briefing-title");
     this.get<HTMLInputElement>("randomize").checked = false;
@@ -189,12 +211,13 @@ export class CampaignBoard {
     this.get("campaign-briefing").hidden = false;
     this.get<HTMLImageElement>("briefing-art").src = import.meta.env.BASE_URL + "art/" + EXPEDITION_ENVIRONMENTS[mission.environment].file;
     this.get("briefing-number").textContent =
-      `MISSION ${String(mission.order).padStart(2, "0")} / ${ENVIRONMENTS[mission.environment].name}`;
-    this.get("briefing-title").textContent = mission.title;
-    this.get("briefing-copy").textContent = mission.briefing;
-    this.get("briefing-tactics").textContent = mission.tactics +
+      op ? "SPECIAL OPERATION / " + ENVIRONMENTS[mission.environment].name : `MISSION ${String(mission.order).padStart(2, "0")} / ${ENVIRONMENTS[mission.environment].name}`;
+    this.get("briefing-title").textContent = op?.title ?? mission.title;
+    this.get("briefing-copy").textContent = op?.briefing ?? mission.briefing;
+    this.get("briefing-tactics").textContent = op?.tactics ?? mission.tactics +
       " Mastery counts all purchases, upgrades and field tools. Salvage returns credits without reducing total spending.";
-    this.get("difficulty-choice").hidden = false;
+    this.get("difficulty-choice").hidden = !!op;
+    this.get("randomize").closest("label")!.hidden = !!op;
     const hardOption = this.get<HTMLSelectElement>("difficulty").querySelector<HTMLOptionElement>('option[value="hard"]')!;
     hardOption.hidden = id !== "first-contact";
     hardOption.disabled = id !== "first-contact";
@@ -214,15 +237,19 @@ export class CampaignBoard {
     this.validateSeed();
     const objective = objectives[this.selected];
     this.get("briefing-objective").hidden = this.difficulty !== "normal" || this.randomized;
-    this.get("briefing-objective").textContent = "Optional mastery · " + objective.name + " — " + objective.goal;
+    this.get("briefing-objective").textContent = "Optional Mastery · " + objective.name + " — " + objective.goal;
     this.get<HTMLSelectElement>("difficulty").options[0].textContent =
       this.randomized ? "Normal · practice" : "Normal · saved progress";
-    const waves = this.difficulty === "hard" ? HARD_FIRST_CONTACT : MISSIONS[this.selected].waves;
+    if (this.operation) {
+      this.get("briefing-objective").textContent = "Win to earn " + OPERATIONS[this.operation].commendation + " · Stars and mastery unchanged.";
+    }
+    const waves = this.operation ? OPERATIONS[this.operation].waves : this.difficulty === "hard" ? HARD_FIRST_CONTACT : MISSIONS[this.selected].waves;
     this.get("briefing-waves").replaceChildren(...waves.map(wave => {
       const counts = new Map<EnemyKind, number>();
       for (const kind of wave.enemies) counts.set(kind, (counts.get(kind) ?? 0) + 1);
       const item = document.createElement("li");
-      item.textContent = wave.title + " · " + Array.from(counts, ([kind,n]) => n + " " + ENEMIES[kind].name).join(", ");
+      item.textContent = waveTitle(wave.title) + " · " + Array.from(counts, ([kind,n]) => n + " " + ENEMIES[kind].name).join(", ");
+      item.append(formation(wave));
       return item;
     }));
     this.get("difficulty-description").textContent = this.randomized && this.difficulty === "normal"
@@ -236,7 +263,13 @@ export class CampaignBoard {
     this.get("campaign-sectors").hidden = false;
     this.get("campaign-briefing").hidden = true;
     const id = this.selected;
+    const special = this.operation;
+    this.operation = undefined;
     this.selected = null;
+    if (special) {
+      this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${special}"]`)!.focus();
+      return;
+    }
     if (id)
       document
         .querySelector<HTMLButtonElement>(`[data-review="${id}"]`)!
