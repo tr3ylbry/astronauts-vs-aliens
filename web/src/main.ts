@@ -1263,11 +1263,21 @@ function finishArtwork(): void {
   const request = assetRequest;
   assetRequest = null;
   assetBusy = false;
-  get<HTMLDialogElement>("asset-dialog").close();
+  const dialog = get<HTMLDialogElement>("asset-dialog");
+  dialog.close();
   if (request?.resume && !request.interrupted && !document.hidden) simulation.resume();
   render(simulation.snapshot());
-  if (simulation.snapshot().phase === "playing") cells[focusIndex].focus();
-  else start.focus();
+  const target = simulation.snapshot().phase === "playing" ? cells[focusIndex] : start;
+  target.focus();
+  // WebKit can retain focus on the closing dialog until the results layout
+  // disappears. Retry once after layout, without stealing a player's new focus.
+  if (document.activeElement !== target) {
+    requestAnimationFrame(() => {
+      if (document.hidden || document.querySelector("dialog[open]")) return;
+      if (document.activeElement === dialog || document.activeElement === document.body)
+        target.focus();
+    });
+  }
 }
 get("asset-retry").addEventListener("click", () => void loadArtwork());
 get("asset-cancel").addEventListener("click", () => {
