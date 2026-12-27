@@ -87,10 +87,19 @@ test("phone navigation aligns, crew stats support tap/keyboard/hover, and both a
     await page.locator("#pause").click();
     await page.screenshot({ path: info.outputPath(original ? "original-crew.png" : "expedition-crew.png"), fullPage: true });
   }
-  await page.locator("#pause").click();
+  // Give placement its own opening. The two roster inspections run on
+  // a live clock and can otherwise leave an undefended outpost under attack.
+  await page.locator("#restart").click();
+  await page.locator("#restart-confirm").click();
+  await page.locator("#start").click();
+  await expect(page.locator("html")).toHaveClass(/original-art/);
+  await expect(page.locator('#battle-grid [tabindex="0"]')).toBeFocused();
   for (const [key,lane,tile] of [["1",1,1],["2",2,2],["3",3,3],["5",4,4]] as const) {
     await page.keyboard.press(key);
-    await page.getByRole("gridcell",{name:`Lane ${lane}, tile ${tile}, empty`,exact:true}).click();
+    const cell = page.getByRole("gridcell").nth((Number(lane) - 1) * 9 + Number(tile) - 1);
+    await expect(cell).toHaveAccessibleName(`Lane ${lane}, tile ${tile}, empty`);
+    await cell.click();
+    await expect(cell).not.toHaveAccessibleName(/empty/);
   }
   await page.screenshot({path:info.outputPath("original-lane-registration.png")});
   await page.locator("#pause").click();

@@ -403,7 +403,9 @@ test("keyboard wave call awards once, warns from the changed schedule, and pause
     .click();
   await expect(page.locator("#call-wave")).toBeDisabled();
   await page.keyboard.press("n");
-  await expect(page.locator("#announcement")).toContainText("First Contact");
+  // N reports the disabled action's reason before the first wave starts.
+  // Waiting for the later wave title would consume the deployment window.
+  await expect(page.locator("#announcement")).toHaveText("First contact keeps its preparation period.");
   for (let lane = 1; lane <= 4; lane++)
     await page
       .getByRole("gridcell", {

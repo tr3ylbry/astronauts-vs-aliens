@@ -224,7 +224,8 @@ for (const map of ["canyon", "bridge", "nest"] as const) {
       await page.locator(`[data-map="${map}"]`).click();
     }
     await page.locator("#start").click();
-    await page.locator("#speed").click();
+    // Establish income and cover the lanes at 1× so a slow pointer cannot
+    // consume the opening. Use 2× for the remaining purchases and combat.
     const buy = async (kind: TowerKind, row: number, col?: number) => {
       await expect
         .poll(async () => Number(await page.locator("#credits").innerText()), {
@@ -248,6 +249,8 @@ for (const map of ["canyon", "bridge", "nest"] as const) {
     await buy("bush", 2, map === "nest" ? 3 : 1);
     for (let row = 1; row <= 6; row++)
       await buy("astro", row, map === "nest" ? 1 : row <= 3 ? 2 : 1);
+    await page.locator("#speed").click();
+    await expect(page.locator("#speed")).toHaveText("2×");
     for (let row = 1; row <= 6; row++)
       await buy(
         "zeus",
@@ -260,17 +263,13 @@ for (const map of ["canyon", "bridge", "nest"] as const) {
     await buy("explosive", 5);
     await buy("startrell", 2);
     await buy("wall", 1);
+    // Check the live grid in one snapshot, before pause makes it inert.
+    const cells = page.getByRole("gridcell");
+    const labels = await cells.evaluateAll(nodes => nodes.map(cell => cell.getAttribute("aria-label")));
     for (const unit of Object.values(TOWERS))
-      await expect(
-        page
-          .getByRole("gridcell", { name: new RegExp(`, ${unit.name},`) })
-          .first(),
-      ).toBeAttached();
-    await page.screenshot({
-      path: info.outputPath(`${map}-mixed-expedition.png`),
-      fullPage: true,
-    });
+      expect(labels).toContainEqual(expect.stringContaining(`, ${unit.name},`));
     await page.locator("#pause").click();
+    await expect(page.locator("#status")).toHaveText("Mission paused");
     const deployment = await page
       .locator(".field-cell")
       .evaluateAll((cells) =>
@@ -291,6 +290,12 @@ for (const map of ["canyon", "bridge", "nest"] as const) {
     await expect(page.locator("html")).not.toHaveClass(/original-art/);
     await expect(page.locator("#credits")).toHaveText(credits);
     await page.locator("#pause").click();
+    // Capture the active formation after comparison so the screenshot cost
+    // cannot make us miss the pause window.
+    await page.screenshot({
+      path: info.outputPath(`${map}-mixed-expedition.png`),
+      fullPage: true,
+    });
     await expect(page.locator("#status")).toHaveText("Outpost secured", {
       timeout: 90_000,
     });
