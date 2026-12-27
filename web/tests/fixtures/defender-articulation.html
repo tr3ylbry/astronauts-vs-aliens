@@ -27,7 +27,12 @@ const field=mountBattlefield({parent:document.querySelector('#field'),simulation
  onState:()=>{},onEvent:()=>{},onReady:()=>document.body.dataset.ready='true',
  onProgress:()=>{},onError:()=>document.body.dataset.failed='true'});
 window.tacticalLab={
- step:seconds=>advance(seconds),
+ // A shot starts recoil when Battlefield consumes its event. Finish that
+ // frame before allowing another manual advance, even on a slow renderer.
+ step(seconds) {
+  advance(seconds);
+  return new Promise(resolve => engine.events.once(Phaser.Core.Events.POST_RENDER, () => resolve()));
+ },
  upgrade:()=>sim.upgrade(2,1,'suppressor'),
  hit:(armored,sheltered)=>engine.scene.getScene('Battlefield').effect({type:'hit',row:2,x:armored?(sheltered?8:6):4,armored,sheltered,resisted:true},sim.snapshot()),
  pause:()=>sim.pause(),resume:()=>sim.resume(),reduce:value=>reduced=value,
