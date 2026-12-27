@@ -92,6 +92,18 @@ test(
       await expect(page.locator("#overlay-title")).toBeInViewport({ ratio: 1 });
       await page.screenshot({ path: info.outputPath("victory-" + width + ".png") });
     }
+    await expect(page.locator(".crew-panel")).toBeHidden();
+    const requests: string[] = [];
+    page.on("request", request => {
+      if (request.url().includes("/art/")) requests.push(request.url());
+    });
+    await page.locator("#campaign-next").click();
+    await expect(page.locator("#briefing-title")).toHaveText("Canyon Escalation");
+    await page.locator("#campaign-launch").click();
+    await expect(page.getByRole("gridcell").first()).toBeFocused();
+    await expect(page.locator(".crew-panel")).toBeVisible();
+    await page.locator("#pause").click();
+    expect(requests).toEqual([]);
     await page.reload();
     await page.locator("#campaign-nav").click();
     await expect(page.locator("#medal-first-contact")).toContainText("Mastered");

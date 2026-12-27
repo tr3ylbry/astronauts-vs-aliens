@@ -77,7 +77,18 @@
 .field-cell[data-alert="slam"]::before { content: "×"; }
 
 /* Give the outcome its own viewport. Keep the field mounted for instant replay. */
-.mission-ended :is(.crew-panel, .tactical-rail, .time-controls, #crew-jump, #battle-grid) { display: none !important; }
+/* Removing the roster from layout with display:none releases its CSS images
+   in Chromium. Keep the portraits attached across same-sector transitions. */
+.mission-ended .play-layout { position: relative; }
+.mission-ended .crew-panel {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mission-ended :is(.tactical-rail, .time-controls, #crew-jump, #battle-grid) { display: none !important; }
 body.mission-ended .battle-panel { display: block; }
 body.mission-ended .battle-scroll { display: block; overflow: hidden; }
 body.mission-ended .board-stack {
