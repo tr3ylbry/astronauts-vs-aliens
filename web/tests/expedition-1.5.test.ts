@@ -6,7 +6,7 @@ import { MISSIONS } from "../src/game/missions";
 import { isBlocked } from "../src/game/content";
 import { validateContent } from "../src/game/validate-content";
 import { Commendations } from "../src/commendations";
-import { purchaseImpact, changeReport, supplyStatus } from "../src/tactical";
+import { fieldStatus, purchaseImpact, changeReport, supplyStatus } from "../src/tactical";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -98,4 +98,21 @@ it("compares gross spend with medal cap and previous best independently of walle
   s.phase = "won";
   const best = {spent: 850, losses: 2, seconds: 105, medal: true};
   expect(changeReport(s, best, {earned: true, detail: ""})).toContain("-50 spent, -2 lost");
+});
+
+it("inspection distinguishes the Nest pulse flash from the bridge slow", () => {
+  for (const operation of ["crossfire", "containment"] as const) {
+    const game = new Simulation();
+    game.chooseOperation(operation);
+    game.start();
+    game.advance(13);
+    expect(game.activateEnvironment().ok).toBe(true);
+    game.pause();
+    const s = game.snapshot();
+    const field = game.environmentAction();
+    expect(field?.activeFor).toBeGreaterThan(0);
+    const enemy = { ...s.enemies[0], row: 0, x: 1.5 };
+    expect(fieldStatus(s.map, field, enemy)).toBe(operation === "crossfire" ? "Field slow" : "On acid");
+    expect(fieldStatus(s.map, field, { ...enemy, attacking: true, x: 0.5 })).toBe("");
+  }
 });

@@ -1,5 +1,5 @@
-import { ENEMIES, TOWERS, isBlocked, ROWS, type Wave } from "./game/content";
-import type { Simulation, Snapshot } from "./game/simulation";
+import { ENEMIES, TOWERS, isBlocked, ROWS, COLS, type Wave } from "./game/content";
+import type { Simulation, Snapshot, Enemy, EnvironmentAction } from "./game/simulation";
 import { upgradeFor, upgradesFor } from "./game/upgrades";
 import { blackoutSupply } from "./game/operations";
 import { medalLimit, type CampaignRecords } from "./mastery";
@@ -61,11 +61,21 @@ export function formation(wave: Wave) {
   return strip;
 }
 
+/** The Nest pulse shares the visual timer but only the bridge slows movement. */
+export function fieldStatus(map: Snapshot["map"], field: EnvironmentAction | null, enemy: Enemy) {
+  if (map === "bridge" && field?.activeFor && !enemy.attacking) return "Field slow";
+  if (map === "nest" && isBlocked(map, enemy.row, Math.floor(enemy.x))) return "On acid";
+  return "";
+}
+
 export function fieldIntel(game: Simulation, panel: HTMLElement) {
   const s = game.snapshot();
   const field = game.environmentAction();
   panel.replaceChildren(element("p", `Paused at ${Math.floor(s.elapsed)}s · ${s.credits} credits · No purchases while planning.`));
-  if (field) panel.append(element("p", field.label + " · " + field.preview + " · " + field.cost + " credits"));
+  if (field) {
+    const status = field.cooldown > 0 ? "Recharging · " + Math.ceil(field.cooldown) + "s" : field.preview;
+    panel.append(element("p", field.label + " · " + status + " · " + field.cost + " credits"));
+  }
   if (s.nextWave) {
     const lanes = game.operationLanes(s.nextWave.number);
     const counts = new Map<string, number>();
@@ -87,14 +97,14 @@ export function fieldIntel(game: Simulation, panel: HTMLElement) {
     for (const e of enemies) {
       const unit = ENEMIES[e.kind];
       const effects = [
-        unit.armor && "80% plating", game.isShielded(e) && "Sheltered −25%",
+        game.isShielded(e) && "Sheltered −25%",
         game.bossCharging(e.id) && "Slam charging", e.attacking && "Attacking",
         (e.chilledUntil ?? 0) > s.elapsed && "Chilled",
-        field?.activeFor && !e.attacking && "Field slow",
-        isBlocked(s.map, row, Math.floor(e.x)) && "On acid",
+        fieldStatus(s.map, field, e),
       ].filter(Boolean);
       if (e.kind === "manhunter" && s.mission === "bridge-under-siege") effects.push("Shields nearby allies");
-      lane.append(element("strong", `${unit.name} · ${Math.ceil(e.health)}/${unit.health} HP`),
+      const position = e.x >= COLS ? "Approaching" : "Tile " + (Math.floor(e.x) + 1);
+      lane.append(element("strong", `${position} · ${unit.name} · ${Math.ceil(e.health)}/${unit.health} HP`),
         element("p", [...effects, unit.description].join(" · ")));
     }
     for (const t of towers) {

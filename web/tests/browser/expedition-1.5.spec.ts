@@ -96,6 +96,11 @@ test("operation gates, briefings, restart, reduced motion and campaign reset", {
   await page.locator("#quick-field").click();
   await expect(page.locator("#terrain-action")).toBeDisabled();
   await page.screenshot({path: info.outputPath("crossfire.png")});
+  await page.locator("#pause").click();
+  await page.locator("#plan").click();
+  await expect(page.locator("#intel-content")).toContainText("Recharging");
+  await page.keyboard.press("Escape");
+  await page.locator("#start").click();
   await page.locator("#restart").click();
   await page.locator("#restart-confirm").click();
   await expect(page.locator("#overlay-title")).toHaveText("Crossfire");
