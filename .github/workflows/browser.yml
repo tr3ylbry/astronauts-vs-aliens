@@ -153,11 +153,14 @@ jobs:
           LANE: ${{ matrix.lane }}
           BUILD: ${{ matrix.build }}
         run: |
+          # Balance the long comparison battles against the six-mission run.
+          # The two full-suite jobs must remain exact complements.
+          campaign='@(smoke|regression|journey)|@dev-only.*@combat|@combat.*@dev-only'
           case "$LANE" in
             regression) pattern='@smoke|@regression' ;;
             integration) pattern='@smoke|@distribution' ;;
-            campaign) pattern='@smoke|@regression|@journey' ;;
-            remaining) pattern='^(?!.*@(smoke|regression|journey))' ;;
+            campaign) pattern="$campaign" ;;
+            remaining) pattern="^(?!.*($campaign))" ;;
             *) exit 1 ;;
           esac
           config=playwright.config.ts
