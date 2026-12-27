@@ -1,0 +1,25 @@
+{
+  "baseline": "4507737204724009d4a9d72c9626993541a27d26",
+  "note": "Expedition 1.4 adds optional practice formations and mastery tracking. Standard campaign and standalone rules are unchanged.",
+  "sources": {
+    "src/game/simulation.ts": "a32a1255f6e3c6da4a18af530ec9436a4850cf58",
+    "src/game/challenges.ts": "443f89e27662d423f4bae22dc849acdeaf3cc881",
+    "src/game/missions.ts": "57abc4bc5fc70aff6e4807924926e84e68c3df8f",
+    "src/game/upgrades.ts": "055d69b5f2aacc6688b4e3c9e1cfef79bab919de",
+    "src/game/defender-rig.ts": "9c062df2ac57413185bd742ef4e97e87ad8c1069",
+    "src/game/alien-abilities.ts": "49405a59ab7407a129ea5af5d7308f801842cb84",
+    "src/campaign/board.ts": "5f4bd893d438020685f231bdc0c26fbdcc20b59e",
+    "src/campaign/progress.ts": "25c67ac3e4eef6f56f110d6d4e33b8ad78eb9509"
+  },
+  "reviewNotes": {
+    "src/game/simulation.ts": "Validated optional practice seed, plated kill attribution, terrain target counts and per-attempt support accounting for barriers and field tools. No changes to movement, strike damage or standard formations. Standalone snapshot/event parity remains required.",
+    "src/game/challenges.ts": "Reviewed opt-in labels and deterministic Blitz schedule transformation; restore the established Hard public label after exact-title regressions in every browser. Original Hard wave content unchanged; challenge-variants.test.ts and existing Hard isolation scenarios remain mandatory.",
+    "src/game/missions.ts": "Heart of the Swarm final wave retains the 18-enemy multiset and start. Two seeded Tank columns precede Gargantua. First five missions unchanged.",
+    "src/game/upgrades.ts": "Eight mutually exclusive choices for four defenders. Direct attacks only for Iron Core. Nova and Lance override the splash radius. No base prices or stats change.",
+    "src/game/defender-rig.ts": "Added Astro Joe X and Startrell weapon masks using existing sprites and shot clock, with reduced-motion and browser render checks.",
+    "src/game/alien-abilities.ts": "Reviewed same-lane escort radius/exclusions and third-contact telegraph predicate. Integrated damage and interrupted-contact tests exercise real fixed-step simulation.",
+    "src/campaign/board.ts": "Single mission briefing, wave summary, independent bests, optional practice seed and launch validation. Locked missions and difficulty restrictions retained.",
+    "src/campaign/progress.ts": "Exclude practice seeds (including zero) from Normal completion. The existing star format and unlock rules stay unchanged."
+  },
+  "evidence": "web/docs/EXPEDITION_1_4.md, tests/expedition-1.4.test.ts, tests/browser/expedition-1.4.spec.ts and scripts/research/expedition-1.4.cjs"
+}

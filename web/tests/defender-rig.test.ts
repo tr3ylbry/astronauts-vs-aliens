@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFENDER_RIGS, defenderWeaponAngle } from "../src/game/defender-rig";
 
-describe("three painted defender articulation pilots", () => {
+describe("painted defender articulation", () => {
   it("keeps every weapon mask inside its source canvas and joint inside the part", () => {
-    for (const kind of ["astro", "tars", "zeus"] as const) {
+    for (const kind of ["astro", "tars", "zeus", "explosive", "startrell"] as const) {
       const rig = DEFENDER_RIGS[kind]!;
       const [left, top, width, height] = rig.partBounds;
       expect(width).toBeGreaterThan(20);
@@ -27,7 +27,7 @@ describe("three painted defender articulation pilots", () => {
   });
 
   it("moves only during a real recoil window and respects reduced motion", () => {
-    for (const rig of [DEFENDER_RIGS.astro!, DEFENDER_RIGS.tars!, DEFENDER_RIGS.zeus!]) {
+    for (const rig of Object.values(DEFENDER_RIGS)) {
       expect(defenderWeaponAngle(0, rig.maxDegrees, false)).toBe(0);
       expect(defenderWeaponAngle(0.12, rig.maxDegrees, false)).toBeCloseTo(0);
       expect(defenderWeaponAngle(0.06, rig.maxDegrees, false)).toBeCloseTo(-rig.maxDegrees);

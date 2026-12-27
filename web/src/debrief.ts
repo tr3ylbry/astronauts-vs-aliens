@@ -16,7 +16,18 @@ export function debrief(game: Simulation, panel: HTMLElement) {
   const lanes = arrivals.flatMap((value, i) => value === most ? [i + 1] : []);
   const lead = ranking[0];
   const best = lead ? "Top damage · " + TOWERS[lead.kind].name : "No defender damage";
-  panel.replaceChildren(paragraph(best));
+  const support = game.supportReport();
+  const { economy } = game.snapshot();
+  const extra = game.extraSpending();
+  const firstBreach = breaches[0];
+  panel.replaceChildren(paragraph(firstBreach
+    ? "First breach · L" + (firstBreach.row + 1) + " at " + Math.floor(firstBreach.elapsed) + "s · " + ENEMIES[firstBreach.kind].name
+    : "All shields held"), paragraph(best),
+    paragraph("Spent · crew " + (economy.spent - extra.upgrades - extra.terrain) +
+      " · upgrades " + extra.upgrades + " · field tools " + extra.terrain));
+  if (support.absorbed) panel.append(paragraph("Asteroids absorbed " + Math.round(support.absorbed) + " damage."));
+  if (support.slowed) panel.append(paragraph("Bridge field slowed " + support.slowed + " aliens · " + support.bridgePeak + " at once."));
+  if (support.acidHits) panel.append(paragraph("Acid pulses · " + support.acidHits + " hits · " + Math.round(support.acidDamage) + " damage."));
   for (const row of ranking) {
     const bar = document.createElement("meter");
     bar.max = total;
@@ -26,6 +37,8 @@ export function debrief(game: Simulation, panel: HTMLElement) {
       "% · " + (row.effectiveDamage / row.spent).toFixed(2) + " damage/credit");
     line.append(bar);
     panel.append(line);
+    if (row.platedKills) panel.append(paragraph(TOWERS[row.kind].name + " eliminated " +
+      row.platedKills + (row.platedKills === 1 ? " plated alien." : " plated aliens.")));
   }
   panel.append(paragraph("Most arrivals · L" + lanes.join(", L") + " (" + most + " per lane)"));
   for (const event of breaches)

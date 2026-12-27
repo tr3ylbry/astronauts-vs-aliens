@@ -10,13 +10,19 @@ export function requestPlaybackSession(): void {
 }
 
 /** Small original synthesized effects: no audio downloads or autoplay. */
+const cues = {
+  shot: [310, 140, 0.11], income: [620, 279, 0.11], breach: [90, 40, 0.11],
+  upgrade: [420, 970, 0.16], medal: [750, 1500, 0.36], sector: [220, 550, 0.5],
+  boss: [190, 36, 0.4], outpost: [155, 28, 0.65],
+} as const;
+type Cue = keyof typeof cues;
 export class AudioBus {
   private context: AudioContext | null = null;
   private enabled = false;
   private revision = 0;
   private volume = DEFAULT_AUDIO_VOLUME;
   private master: GainNode | null = null;
-  private lastTone: Partial<Record<"shot" | "income" | "breach", number>> = {};
+  private lastTone: Partial<Record<Cue, number>> = {};
   state: EffectsState = "off";
 
   constructor(private onState: (state: EffectsState) => void = () => {}) {}
@@ -73,7 +79,7 @@ export class AudioBus {
     this.onState(state);
   }
 
-  play(type: "shot" | "income" | "breach", heavy = false): void {
+  play(type: Cue, heavy = false): void {
     const context = this.context;
     const cueTime = performance.now() / 1000;
     if (
@@ -94,20 +100,20 @@ export class AudioBus {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     const now = context.currentTime;
-    const frequency =
-      type === "income" ? 620 : type === "breach" ? 90 : heavy ? 140 : 310;
+    const [from, to, duration] = cues[type];
+    const frequency = heavy ? 140 : from;
     oscillator.type = type === "shot" ? "triangle" : "sine";
     oscillator.frequency.setValueAtTime(frequency, now);
     oscillator.frequency.exponentialRampToValueAtTime(
-      frequency * 0.45,
-      now + 0.11,
+      heavy ? 63 : to,
+      now + duration,
     );
     gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.03);
     oscillator.connect(gain);
     gain.connect(this.master);
     oscillator.start(now);
-    oscillator.stop(now + 0.15);
+    oscillator.stop(now + duration + 0.04);
   }
 
   destroy(): void {

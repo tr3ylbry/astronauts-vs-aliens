@@ -15,6 +15,20 @@ export interface DefenderRig {
 }
 
 export const DEFENDER_RIGS: Partial<Record<TowerKind, DefenderRig>> = {
+  explosive: {
+    sourceWidth: 192, sourceHeight: 178, jointX: 94, jointY: 82,
+    partBounds: [75, 48, 117, 68],
+    polygon: [[75, 80], [90, 65], [114, 62], [120, 48], [192, 50], [192, 100],
+      [160, 104], [146, 116], [132, 113], [122, 101], [87, 106]],
+    maxDegrees: 10,
+  },
+  startrell: {
+    sourceWidth: 192, sourceHeight: 182, jointX: 90, jointY: 57,
+    partBounds: [70, 30, 122, 55],
+    polygon: [[70, 62], [81, 47], [104, 45], [110, 30], [192, 30],
+      [192, 63], [145, 65], [139, 83], [125, 85], [115, 72], [83, 81]],
+    maxDegrees: 5,
+  },
   astro: {
     sourceWidth: 192, sourceHeight: 179, jointX: 102, jointY: 96,
     partBounds: [82, 63, 90, 62],

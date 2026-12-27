@@ -679,9 +679,27 @@ export function mountBattlefield(options: Options): Battlefield {
         if (state.elapsed - tower.lastHitAt < 0.12 && animate)
           sprite.setTint(0xffbd9e).setTintMode(Phaser.TintModes.FILL);
         else sprite.clearTint();
+        if (artwork && tower.kind === "falcon") {
+          const thrust = animate ? (1 + Math.sin(visualTime * 11)) / 2 + recoil : 0;
+          const x = sprite.x - 39, y = worldY(tower.row) + 6;
+          this.bars.fillStyle(0x7ee6ff, 0.26 + thrust * 0.18)
+            .fillEllipse(x - 4, y, 13 + thrust * 11, 7)
+            .fillStyle(0xd4faff, 0.86).fillEllipse(x, y, 8 + thrust * 4, 3);
+        }
+        if (artwork && definition.income && animate) {
+          const phase = ((sprite.getData("produceUntil") ?? 0) - visualTime) / 0.45;
+          if (phase > 0) {
+            const x = sprite.x, y = worldY(tower.row) - 30 + 24 * phase;
+            this.bars.lineStyle(2, 0xffd190, phase)
+              .lineBetween(x - 8, y, x, y - 9).lineBetween(x, y - 9, x + 8, y)
+              .lineBetween(x + 8, y, x, y + 9).lineBetween(x, y + 9, x - 8, y);
+          }
+        }
         if (artwork && tower.kind === "wall") {
           const fraction = tower.health / definition.health;
           // Static damage tiers remain readable under reduced motion and pause.
+          if (fraction < 0.9) this.bars.lineStyle(2, 0x28353a, 0.95)
+            .lineBetween(sprite.x - 18, worldY(tower.row) - 18, sprite.x - 13, worldY(tower.row) - 14);
           if (fraction <= 0.65) {
             const x = sprite.x,
               y = worldY(tower.row);
@@ -696,12 +714,34 @@ export function mountBattlefield(options: Options): Battlefield {
           }
         }
         if (tower.upgrade) {
-          // A persistent, color-independent chevron marks a paid specialization.
-          const tx = worldX(tower.col + 0.5);
-          const ty = worldY(tower.row) - 39;
-          this.bars.lineStyle(2, 0xb6f2db, 0.9)
-            .lineBetween(tx - 8, ty - 3, tx, ty + 2)
-            .lineBetween(tx, ty + 2, tx + 8, ty - 3);
+          // Paired bars, a reticle, spread, lance, shield or snowflake identify the path.
+          const x = worldX(tower.col + 0.5) - 32, y = worldY(tower.row) - 23;
+          this.bars.fillStyle(0x0b212b, 0.95).fillRoundedRect(x-9,y-9,18,18,4)
+            .lineStyle(2, 0xb6f2db, 1);
+          switch (tower.upgrade) {
+            case "rapid":
+            case "suppressor":
+              this.bars.lineBetween(x-5,y+5,x-1,y-5).lineBetween(x+1,y+5,x+5,y-5);
+              break;
+            case "precision":
+              this.bars.strokeCircle(x,y,5).fillStyle(0xb6f2db,1).fillCircle(x,y,1.5);
+              break;
+            case "rail":
+              this.bars.lineBetween(x-6,y,x+6,y).lineBetween(x-2,y-5,x-2,y+5).lineBetween(x+3,y-5,x+3,y+5);
+              break;
+            case "nova":
+              for (const dy of [-5,0,5]) this.bars.lineBetween(x-5,y,x+5,y+dy);
+              break;
+            case "lance":
+              this.bars.lineBetween(x-6,y,x+6,y).lineBetween(x+1,y-4,x+6,y).lineBetween(x+1,y+4,x+6,y);
+              break;
+            case "fortify":
+              this.bars.strokeRoundedRect(x-5,y-5,10,10,2);
+              break;
+            case "reactive":
+              this.bars.lineStyle(2,0x97dcff,1).lineBetween(x,y-6,x,y+6)
+                .lineBetween(x-5,y-3,x+5,y+3).lineBetween(x-5,y+3,x+5,y-3);
+          }
         }
         if (danger || damaged) {
           this.bars
@@ -1190,7 +1230,9 @@ export function mountBattlefield(options: Options): Battlefield {
                       : 0xb7f2db,
                 ],
               ];
-        for (const [dx, dy, color] of muzzles) {
+        const enhanced = options.artStyle() === "expedition";
+        if (enhanced && event.kind === "explosive") this.ripple(x + 39, y - 12, 0xffbb82, 0.6);
+        for (const [index, [dx, dy, color]] of muzzles.entries()) {
           const flash = this.add
             .circle(
               x + dx,
@@ -1205,9 +1247,12 @@ export function mountBattlefield(options: Options): Battlefield {
               color,
             )
             .setDepth(9);
+          // Stagger the lamps only. All three projectiles still leave on the same tick.
+          const delay = enhanced && event.kind === "falcon" ? index * 35 : 0;
+          if (delay) flash.setVisible(false);
           this.effects.add(flash);
           this.tweens.add({
-            targets: flash,
+            targets: flash, delay, onStart: () => flash.setVisible(true),
             alpha: 0,
             scale: 0.2,
             duration: event.kind === "startrell" ? 65 : 100,

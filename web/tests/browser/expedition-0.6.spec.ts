@@ -24,7 +24,7 @@ async function prepare(page: Page, id: MissionId) {
   await page.locator("#campaign-launch").click();
   await expect(page.locator("#asset-dialog")).not.toBeVisible();
   await expect(page.locator("#location-name")).toHaveText(MISSIONS[id].title);
-  await expect(page.locator("#start")).toBeFocused();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
 }
 const saved = (ids: readonly MissionId[]) => ({
   version: 1,
@@ -57,11 +57,11 @@ test("campaign board exposes six missions, lock reasons, briefings and keyboard 
   await page.locator("#campaign-back").press("Enter");
   await expect(page.locator('[data-review="first-contact"]')).toBeFocused();
   await prepare(page, "first-contact");
-  await expect(page.locator("#overlay-title")).toHaveText("First Contact");
+  await expect(page.locator("#location-name")).toHaveText("First Contact");
   expect(
     await page.evaluate(() => localStorage.getItem("ava-campaign")),
   ).toBeNull();
-  await page.locator("#start").press("Enter");
+  await expect(page.locator("#overlay")).toBeHidden();
   await expect(
     page.getByRole("gridcell", { name: "Lane 1, tile 1, empty", exact: true }),
   ).toBeFocused();
@@ -89,7 +89,6 @@ test("public-control expedition completes all six missions, persists stars, repl
     const before = artRequests.length;
     await prepare(page, id);
     if (index === 1) expect(artRequests.slice(before)).toEqual([]); // Same Canyon textures and thumbnails are reused.
-    await page.locator("#start").click();
     // Build at normal speed: hosted pointer/scroll actions can take a second,
     // so doubling the simulation here makes driver latency part of the strategy.
     await expect(page.locator("#speed")).toHaveText("1×");
@@ -247,7 +246,6 @@ test("public-control expedition completes all six missions, persists stars, repl
     "18 / 18 stars",
   );
   await prepare(page, "first-contact");
-  await page.locator("#start").click();
   await page.locator("#speed").click();
   await expect(page.locator("#status")).toHaveText("Signal lost", {
     timeout: 45000,
@@ -274,7 +272,6 @@ test("active campaign navigation is explicit and backgrounded dialogs never auto
   await expect(page.locator("#start")).toBeEnabled();
   await openBoard(page);
   await prepare(page, "first-contact");
-  await page.locator("#start").click();
   await page.keyboard.press("Enter");
   await openBoard(page);
   await expect(page.locator("#campaign-active-note")).toContainText(
@@ -307,7 +304,7 @@ test("active campaign navigation is explicit and backgrounded dialogs never auto
   await openBoard(page);
   await prepare(page, "canyon-escalation");
   await expect(page.locator("#credits")).toHaveText("230");
-  await expect(page.locator("#status")).toHaveText("Awaiting your command");
+  await expect(page.locator("#status")).toHaveText("Mission in progress");
 });
 
 test("campaign reset requires confirmation and isolates motion and other browser data", async ({
@@ -329,7 +326,6 @@ test("campaign reset requires confirmation and isolates motion and other browser
     "2 / 6 missions complete",
   );
   await prepare(page, "first-contact");
-  await page.locator("#start").click();
   await page.locator("#speed").click();
   await expect(page.locator("#status")).toHaveText("Signal lost", {
     timeout: 45_000,
@@ -385,7 +381,6 @@ test("blocked storage warns without interrupting campaign deployment", async ({
     "stays in this tab",
   );
   await prepare(page, "first-contact");
-  await page.locator("#start").click();
   await page.keyboard.press("Enter");
   await expect(page.locator("#credits")).toHaveText("180");
   await page.locator("#pause").click();
@@ -430,7 +425,6 @@ test("mission transitions retain the current campaign on failed artwork, support
   await expect(page.locator("#start")).toBeEnabled();
   await openBoard(page);
   await prepare(page, "canyon-escalation");
-  await page.locator("#start").click();
   await page.keyboard.press("Enter");
   const bank = await page.locator("#credits").innerText();
   await page.route("**/art/expedition/nest.webp", (route) => route.abort());
@@ -460,7 +454,8 @@ test("mission transitions retain the current campaign on failed artwork, support
   await page.unroute("**/art/expedition/nest.webp");
   await page.locator("#asset-retry").click();
   await expect(page.locator("#location-name")).toHaveText("Heart of the Swarm");
-  await expect(page.locator("#status")).toHaveText("Awaiting your command");
+  await expect(page.locator("#status")).toHaveText("Mission paused");
+  await expect(page.locator("#start")).toBeFocused();
   await expect(page.locator(".blocked-cell")).toHaveCount(16);
 });
 

@@ -16,8 +16,8 @@ async function openMission(page: import("@playwright/test").Page, id: string, di
   await expect(page.getByLabel("Difficulty", { exact: true })).toBeVisible();
   await page.getByLabel("Difficulty", { exact: true }).selectOption(difficulty);
   await page.locator("#campaign-launch").click();
-  await expect(page.locator("#start")).toBeFocused();
-  await page.locator("#start").click();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
+  await expect(page.locator("#overlay")).toBeHidden();
 }
 
 test("No-growers challenge blocks income units without charging and explains why", { tag: "@regression" }, async ({ page }) => {
