@@ -2,7 +2,7 @@
 
 ## Browser edition
 
-Defend six lanes against waves of aliens in **Expedition 1.3**, the TypeScript and Phaser continuation of our CSC 335 project. Play a standalone map or earn stars across six campaign missions. The [1.3 prototype](web/docs/EXPEDITION_1_3.md) adds a larger focused battlefield, eight specializations across four defenders, armored assault columns, challenge badges and a mission debrief.
+Defend six lanes against waves of aliens in **Expedition 1.4**, the TypeScript and Phaser continuation of our CSC 335 project. Play a standalone map or earn stars across six campaign missions. The [1.4 prototype](web/docs/EXPEDITION_1_4.md) adds six optional mastery medals, repeatable practice formations, lane warnings and personal bests. The [1.3 prototype](web/docs/EXPEDITION_1_3.md) adds a larger focused battlefield, eight specializations across four defenders, armored assault columns, challenge badges and a mission debrief.
 
 ### Run locally
 
