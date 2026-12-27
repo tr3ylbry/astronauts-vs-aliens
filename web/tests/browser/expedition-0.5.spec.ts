@@ -74,11 +74,19 @@ test("slow initial artwork reports file progress and keeps play disabled until r
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#start")).toBeDisabled();
   await expect(page.locator("#start")).toContainText("Loading artwork");
+  await expect(page.locator("#campaign-nav")).toBeDisabled();
+  await expect(page.locator("#campaign-entry")).toBeDisabled();
   await expect(page.locator("#map-open")).toBeDisabled();
   await expect(page.locator("#art-toggle")).toBeDisabled();
   release();
   await expect(page.locator("#start")).toHaveText(/Begin Mission/);
   await expect(page.locator("#start")).toBeEnabled();
+  await expect(page.locator("#campaign-nav")).toBeEnabled();
+  await page.locator("#campaign-nav").click();
+  await page.locator('[data-review="first-contact"]').click();
+  await page.locator("#campaign-launch").click();
+  await expect(page.locator("#campaign-dialog")).not.toBeVisible();
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
 });
 
 test("complete illustrated roster defers school sheets and preserves acid restrictions across all scenery", { tag: "@dev-only" }, async ({

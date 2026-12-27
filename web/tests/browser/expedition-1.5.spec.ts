@@ -126,6 +126,9 @@ test("Crossfire victory saves a commendation without changing campaign progress"
   await page.locator("#operations summary").click();
   await page.locator('[data-operation="crossfire"]').click();
   await page.locator("#campaign-launch").click();
+  await expect(page.locator("#campaign-dialog")).not.toBeVisible();
+  await expect(page.locator("#location-name")).toHaveText("Crossfire");
+  await expect(page.getByRole("gridcell").first()).toBeFocused();
   const wallet = page.locator("#credits");
   const deploy = async (lane: number, col: number, cost: number) => {
     await expect.poll(async () => Number(await wallet.textContent()), {timeout: 35000}).toBeGreaterThanOrEqual(cost);
