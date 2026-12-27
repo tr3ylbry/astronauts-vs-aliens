@@ -62,7 +62,23 @@
 #command-bar, #command-intel { display: none; }
 #command-intel { font: 11px/1.35 var(--mono); color: #ffd8a6; padding: 3px; }
 #command-intel:empty { display: none; }
-.crew-list { scroll-snap-type: x mandatory; scroll-padding-inline: 3px; }
+/* Size in the same layout pass as focus, rotation and panel changes.
+   Each card needs 124px plus 6px for its gap or the two end paddings. */
+.crew-panel { container: crew / inline-size; }
+.crew-list {
+  --slots: 1;
+  grid-template-columns: repeat(9, calc((100% + 6px) / var(--slots) - 6px));
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 3px;
+}
+@container crew (min-width: 260px) { .crew-list { --slots: 2; } }
+@container crew (min-width: 390px) { .crew-list { --slots: 3; } }
+@container crew (min-width: 520px) { .crew-list { --slots: 4; } }
+@container crew (min-width: 650px) { .crew-list { --slots: 5; } }
+@container crew (min-width: 780px) { .crew-list { --slots: 6; } }
+@container crew (min-width: 910px) { .crew-list { --slots: 7; } }
+@container crew (min-width: 1040px) { .crew-list { --slots: 8; } }
+@container crew (min-width: 1170px) { .crew-list { grid-template-columns: repeat(9, minmax(0,1fr)); } }
 .crew-card { scroll-snap-align: start; }
 .crew-info strong { white-space: normal; overflow-wrap: anywhere; }
 .crew-panel .crew-card { grid-template-rows: 35px minmax(14px, auto); }

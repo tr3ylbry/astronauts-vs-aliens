@@ -288,9 +288,6 @@ let lastWidth = 0;
 function resizeRoster() {
   if (roster.clientWidth !== lastWidth) {
     lastWidth = roster.clientWidth;
-    // 124px minimum card plus the six-pixel grid gap.
-    const slots = Math.max(1, Math.min(cards.length, Math.floor(lastWidth / 130)));
-    roster.style.gridTemplateColumns = `repeat(${cards.length}, calc((100% + 6px) / ${slots} - 6px))`;
     const card = cards.find(item => item.getAttribute("aria-pressed") === "true");
     if (card) revealCrewCard(card);
   }
