@@ -52,6 +52,7 @@ describe("integrated tactical contacts", () => {
     expect(arena.towers.map((t) => t.health)).toEqual([
       1000 - ENEMIES.gargantua.damage, 955, 955, 1000, 1000,
     ]);
+    expect(game.supportReport().absorbed).toBe(ENEMIES.gargantua.damage + 90);
     expect(game.bossCharging(boss.id)).toBe(false);
   });
 
@@ -191,7 +192,7 @@ describe("integrated tactical contacts", () => {
     game.advance(STEP);
     const tally = game.tacticalReport().find((s) => s.kind === "explosive")!;
     expect(tally).toMatchObject({ deployed: 1, salvaged: 1, effectiveDamage: 15,
-      armoredDamage: 5, finishingBlows: 2, spent: 85 });
+      armoredDamage: 5, finishingBlows: 2, platedKills: 1, spent: 85 });
     expect(game.snapshot().enemies).toHaveLength(1);
     expect(game.snapshot().enemies[0].health).toBe(200);
     game.advance(STEP);

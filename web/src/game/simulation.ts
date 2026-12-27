@@ -90,6 +90,7 @@ export interface DefenderCombatStats {
   effectiveDamage: number;
   armoredDamage: number;
   finishingBlows: number;
+  platedKills: number;
   income: number;
 }
 function emptyDefenderStats(): Record<TowerKind, DefenderCombatStats> {
@@ -97,7 +98,7 @@ function emptyDefenderStats(): Record<TowerKind, DefenderCombatStats> {
   for (const kind of Object.keys(TOWERS) as TowerKind[])
     stats[kind] = {
       kind, deployed: 0, spent: 0, lost: 0, salvaged: 0,
-      effectiveDamage: 0, armoredDamage: 0, finishingBlows: 0, income: 0,
+      effectiveDamage: 0, armoredDamage: 0, finishingBlows: 0, platedKills: 0, income: 0,
     };
   return stats;
 }
@@ -165,6 +166,7 @@ export type GameEvent = {
 };
 export interface EnvironmentAction {
   preview: string;
+  targetCount: number;
   label: string;
   description: string;
   cost: number;
@@ -222,6 +224,12 @@ export class Simulation {
       ledger: [...this.ledger.filter(point => point.elapsed < end.elapsed).map(point => ({ ...point })), end],
     };
   }
+
+  private practiceSeed: number | undefined;
+  get formationSeed() { return this.practiceSeed; }
+  private support = { absorbed: 0, acidDamage: 0, acidHits: 0, bridgePeak: 0, slowed: 0 };
+  private slowed = new Set<number>();
+  supportReport() { return { ...this.support }; }
 
   private specialSpending = { upgrades: 0, terrain: 0 };
   private bossStrikes = new Map<number, number>();
@@ -349,11 +357,15 @@ export class Simulation {
     };
   }
 
-  chooseMission(mission: MissionId): ActionResult {
+  chooseMission(mission: MissionId, practiceSeed?: number): ActionResult {
     if (!Object.hasOwn(MISSIONS, mission))
       return { ok: false, message: "Choose an available mission." };
     if (this.phase !== "ready")
       return { ok: false, message: "Restart before changing mission." };
+    if (practiceSeed !== undefined &&
+        (!Number.isInteger(practiceSeed) || practiceSeed < 0 || practiceSeed > 0xffffffff))
+      return { ok: false, message: "Choose a valid formation seed." };
+    this.practiceSeed = practiceSeed;
     this.mission = mission;
     this.selectedDifficulty = "normal";
     this.map = MISSIONS[mission].environment;
@@ -374,7 +386,7 @@ export class Simulation {
     this.enemies = [];
     this.projectiles = [];
     this.spawns = makeMissionSpawns(
-      this.seed ?? MISSIONS[this.mission].seed,
+      this.practiceSeed ?? this.seed ?? MISSIONS[this.mission].seed,
       this.mission,
       this.waves,
     );
@@ -388,6 +400,8 @@ export class Simulation {
     this.terrainReadyTick = 0;
     this.terrainEndTick = 0;
     this.arrivals.fill(0);
+    this.support = { absorbed: 0, acidDamage: 0, acidHits: 0, bridgePeak: 0, slowed: 0 };
+    this.slowed.clear();
     this.breaches = [];
     this.ledger = [];
     this.specialSpending = { upgrades: 0, terrain: 0 };
@@ -425,6 +439,7 @@ export class Simulation {
       : this.acidTargets();
     const damage = targets.reduce((sum, enemy) => sum + Math.min(65, enemy.health), 0);
     return {
+      targetCount: targets.length,
       preview: bridge
         ? `${targets.length} moving now · 45% slower for 6s`
         : `${targets.length} on acid · ${Math.round(damage)} damage now`,
@@ -450,6 +465,8 @@ export class Simulation {
       this.terrainReadyTick = this.ticks + Math.round(20 / STEP);
       this.terrainEndTick = this.ticks + Math.round(1.2 / STEP);
       for (const enemy of this.acidTargets()) {
+        this.support.acidDamage += Math.min(enemy.health, 65);
+        this.support.acidHits++;
         enemy.health -= 65;
         this.lastDamager.delete(enemy.id);
         this.events.push({
@@ -854,11 +871,15 @@ export class Simulation {
       (projectile) => projectile.x < COLS + 1,
     );
 
+    let slowedNow = 0;
     for (const enemy of this.enemies) {
       enemy.previousX = enemy.x;
       if (enemy.health <= 0) {
         const last = this.lastDamager.get(enemy.id);
-        if (last) this.defenderStats[last].finishingBlows++;
+        if (last) {
+          this.defenderStats[last].finishingBlows++;
+          if (ENEMIES[enemy.kind].armor > 0) this.defenderStats[last].platedKills++;
+        }
         this.lastDamager.delete(enemy.id);
         this.bossStrikes.delete(enemy.id);
         this.bossWarnings.delete(enemy.id);
@@ -901,6 +922,7 @@ export class Simulation {
       if (blocker) {
         if (enemy.cooldown < 1e-9) {
           const bite = definition.damage * (blocker.upgrade === "fortify" ? 0.6 : 1);
+          if (blocker.kind === "wall") this.support.absorbed += Math.min(blocker.health, bite);
           blocker.health -= bite;
           blocker.lastHitAt = elapsed;
           this.events.push({
@@ -931,6 +953,7 @@ export class Simulation {
                 if (neighbor.id === blocker.id || neighbor.health <= 0 ||
                     Math.abs(neighbor.row - enemy.row) !== 1 ||
                     Math.abs(neighbor.col + 0.5 - enemy.x) > 1.2) continue;
+                if (neighbor.kind === "wall") this.support.absorbed += Math.min(neighbor.health, 45);
                 neighbor.health -= 45;
                 neighbor.lastHitAt = elapsed;
                 this.events.push({
@@ -952,9 +975,17 @@ export class Simulation {
           enemy.cooldown = definition.cooldown * (blocker.upgrade === "reactive" ? 1.25 : 1);
         }
         if (blocker.upgrade === "reactive") enemy.chilledUntil = elapsed + 3;
-      } else enemy.x -= definition.speed * STEP *
-        ((enemy.chilledUntil ?? 0) > elapsed ? 0.5 : 1) *
-        (this.mission === "bridge-under-siege" && this.ticks <= this.terrainEndTick ? 0.55 : 1);
+      } else {
+        const slowing = this.mission === "bridge-under-siege" && this.ticks <= this.terrainEndTick;
+        if (slowing) {
+          this.slowed.add(enemy.id);
+          this.support.slowed = this.slowed.size;
+          this.support.bridgePeak = Math.max(this.support.bridgePeak, ++slowedNow);
+        }
+        enemy.x -= definition.speed * STEP *
+          ((enemy.chilledUntil ?? 0) > elapsed ? 0.5 : 1) *
+          (slowing ? 0.55 : 1);
+      }
       if (enemy.x <= 0) {
         if (this.integrity > 0) {
           const piercing = this.towers.some(tower => tower.row === enemy.row &&
