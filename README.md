@@ -1,12 +1,20 @@
 # Astronauts vs Aliens
 
-## Browser edition
+**Expedition** is a TypeScript and Phaser continuation of a Java tower-defense game. You defend six lanes, balance income against immediate threats and try to survive four waves per mission to earn campaign stars.
 
-Defend six lanes against waves of aliens in **Expedition 1.5**, the TypeScript and Phaser continuation of our CSC 335 project. Play a standalone map or earn stars across six campaign missions. The [1.5 prototype](web/docs/EXPEDITION_1_5.md) adds three optional Special Operations, tactical pause, firing previews and landscape crew controls. The [1.4 prototype](web/docs/EXPEDITION_1_4.md) adds six optional mastery medals, repeatable practice formations, lane warnings and personal bests. The [1.3 prototype](web/docs/EXPEDITION_1_3.md) adds a larger focused battlefield, eight specializations across four defenders, armored assault columns, challenge badges and a mission debrief.
+[Play the hosted build via Labs](https://treydmarktech.com/labs/astronauts-vs-aliens) · [Browser guide](web/README.md) · [Testing and CI](web/docs/TESTING_AND_CI.md)
 
-### Run locally
+The hosted RC.4 experience and the `modernization` branch are different checkpoints. This branch documents the [Expedition 1.5 prototype](web/docs/EXPEDITION_1_5.md), including tactical pause, firing previews and optional Special Operations. For build ownership see [repository consolidation](web/docs/REPOSITORY_CONSOLIDATION.md).
 
-Use Node.js 22.12 or newer. GitHub Actions uses Node.js 24.
+## From a desktop game to a phone-sized battlefield
+
+A larger canvas alone does not make a lane easy to select. The browser edition has to keep the battlefield legible, preview a decision and preserve the same combat rules while controls change. Compare the [economy checks](web/tests/economy.test.ts) with [simulation tests](web/tests/simulation.test.ts). A browser journey asks a different question: can a player actually issue that command?
+
+The [1.3](web/docs/EXPEDITION_1_3.md) and [1.4](web/docs/EXPEDITION_1_4.md) notes explain how battlefield focus, practice and lane warnings evolved. Start with one standalone map before trying the campaign.
+
+## Run the browser edition
+
+Use Node.js 22.12 or newer and npm. GitHub Actions uses Node 24.
 
 ```sh
 cd web
@@ -14,59 +22,25 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. See the [browser guide](web/README.md) for controls, verification and build instructions.
+Open the local Vite address. In another terminal in `web/`:
 
-For quick feedback from `web/`, run `npm test`. See [Testing and CI](web/docs/TESTING_AND_CI.md) for browser setup, regression checks and complete release verification.
-
-### Project status
-
-This is the [canonical game repository](web/docs/REPOSITORY_CONSOLIDATION.md). Develop, test and package the game here. Treydmark Labs presents approved builds and case studies.
-
-- [`modernization`](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/modernization) is the browser development branch. [Verification notes](web/docs/EXPEDITION_1_2_REPAIR.md) cover the 1.2 baseline and its regression tests.
-- The [RC.2 baseline](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/d890e976c6c3d74e057c2e8a377aad8ef4f7f586) remains available separately. Public distribution requires [owner approval and external validation](web/docs/RELEASE_FINALIZATION.md#owner-checklist).
-- Trey Bryant maintains this independent continuation. The [school-project-2019 tag](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/school-project-2019) and [master branch](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/master) preserve the original project. [Asset credits](web/ASSET_CREDITS.md) document both editions.
-
-## Original Java edition
-
-This is a tower defense game with a gameplay similar to Plants vs Zombies. The main objective is to survive the attack of the aliens by generating income and placing astronauts to destroy the aliens.
-
-## Getting Started
-
-These instructions will get you a copy of the project up and running on your local machine.
-
-### Prerequisites
-
-* Eclipse
-* JavaFX
-* Java8
-
-### Installing
-
-Once Eclipse is intalled, select under the project's properties, to compile using Compiler's Compliance Level 1.8.
-
-```
-Properties -> Java Compiler -> Enable Project Specific Settings -> Compiler Compliance Level -> 1.8
+```sh
+npm run check
+npx playwright install chromium
+npm run test:smoke
 ```
 
-Once selected, run AstronautsVsAliens.java as a Java Application.
+The first command runs unit checks and the build. Chromium smoke coverage is not the entire campaign or a hardware test. Follow [Testing and CI](web/docs/TESTING_AND_CI.md) for the broader suites and prerequisites. For a bug, include the build, map, wave, viewport and command sequence.
 
-### Examples
+## Original project and credits
 
-![Alt text](https://media.giphy.com/media/iE3bj8XqAUzn7tGOLy/giphy.gif?raw=true "Main Menu") ![Alt text](https://media.giphy.com/media/kyv1JEUKs4Pldn3BKc/giphy.gif?raw=true "Gameplay")
-
-## Running the tests
-
-Tests are performed using JUnit testing. 
-
-## Built With
-
-* [Java8](https://docs.oracle.com/javase/8/docs/) - The programming language used
-* [Eclipse](https://www.eclipse.org/eclipseide/) - IDE used
-* [JavaFX](https://docs.oracle.com/javase/8/javafx/get-started-tutorial/jfx-overview.htm) - GUI library used
-
-## Authors
+The original Java game was built for CSC 335 in 2019 by the four contributors listed below. Trey Bryant maintains the independent browser continuation. The [school-project-2019 tag](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/school-project-2019) preserves the original and [master](https://github.com/tr3ylbry/astronauts-vs-aliens/tree/master) retains the historical branch.
 
 * **Mauricio Herrera** - [Github](https://github.com/mauherrerag)
 * **Adrian Bao** - [Github](https://github.com/BaoAdrian)
 * **Trey Bryant** - [Github](https://github.com/tr3ylbry)
 * **Tim Lukau** - [Github](https://github.com/mothydula)
+
+The original setup used Java 8, JavaFX, Eclipse with 1.8 compiler compliance and JUnit. Its entry point is [AstronautsVsAliens.java](src/game/AstronautsVsAliens.java). Those are historical instructions, not prerequisites for the browser game. For the original setup and Java examples, see the [historical README](https://github.com/tr3ylbry/astronauts-vs-aliens/blob/master/README.md).
+
+Development builds retain original comparison material. The [Expedition-only release target](web/ASSET_CREDITS.md#expedition-only-release-candidate) excludes the retained school rasters. Release packaging and public access to historical source are separate decisions. See [asset credits](web/ASSET_CREDITS.md) and [release checks](web/docs/RELEASE_FINALIZATION.md) before proposing distribution. A public repository or playable build does not clear the art for other projects.
