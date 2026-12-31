@@ -1,0 +1,33 @@
+{
+  "baseline": "4507737204724009d4a9d72c9626993541a27d26",
+  "note": "Expedition 1.6 observes successful commands and combat events. Operation mastery confers no power. The paired 1.5 study checks unchanged outcomes and spending.",
+  "sources": {
+    "src/game/simulation.ts": "150c4f957fc731b9db72f1817d6844f9a1e9f9cd",
+    "src/game/challenges.ts": "e5d5fd23baa9f2707785861f9ec844c1c614c036",
+    "src/game/missions.ts": "57abc4bc5fc70aff6e4807924926e84e68c3df8f",
+    "src/game/upgrades.ts": "055d69b5f2aacc6688b4e3c9e1cfef79bab919de",
+    "src/game/defender-rig.ts": "9c062df2ac57413185bd742ef4e97e87ad8c1069",
+    "src/game/alien-abilities.ts": "49405a59ab7407a129ea5af5d7308f801842cb84",
+    "src/campaign/board.ts": "e639b60aa4b6f1b8d043603a1549df4ad483add4",
+    "src/campaign/progress.ts": "075af252bfeb309635ec4e265b4bbc15cf76af2f",
+    "src/game/operations.ts": "5ab539a8ddb54e8f592a6df8231906ffd241d80e",
+    "src/game/combat.ts": "ca05c1bfb6bcc0ec8a83df7997c7a702c8eca2cc",
+    "src/game/combat-history.ts": "9301c33d1f09ee1d19601b6fd49cf04372a83264",
+    "src/game/operation-mastery.ts": "9efd0d2ba650b288425c2c3a6737790b73a161fe"
+  },
+  "reviewNotes": {
+    "src/game/simulation.ts": "Record arrivals, purchases after the actual fourth-wave spawn in Blackout, damage and defender departures. Shared bite and slam accounting. Shared targeting predicates. Preserve schedules and all combat values.",
+    "src/game/challenges.ts": "Reviewed opt-in labels and deterministic Blitz schedule transformation; restore the established Hard public label after exact-title regressions in every browser. Original Hard wave content unchanged; challenge-variants.test.ts and existing Hard isolation scenarios remain mandatory. Title case for challenge display names only.",
+    "src/game/missions.ts": "Heart of the Swarm final wave retains the 18-enemy multiset and start. Two seeded Tank columns precede Gargantua. First five missions unchanged.",
+    "src/game/upgrades.ts": "Eight mutually exclusive choices for four defenders. Direct attacks only for Iron Core. Nova and Lance override the splash radius. No base prices or stats change.",
+    "src/game/defender-rig.ts": "Added Astro Joe X and Startrell weapon masks using existing sprites and shot clock, with reduced-motion and browser render checks.",
+    "src/game/alien-abilities.ts": "Reviewed same-lane escort radius/exclusions and third-contact telegraph predicate. Integrated damage and interrupted-contact tests exercise real fixed-step simulation.",
+    "src/campaign/board.ts": "Separate distinctions in the operation selector, reset disclosure and briefing. Keep existing sector gate, campaign records and practice isolation.",
+    "src/campaign/progress.ts": "Exclude operations from completion regardless of the underlying host or difficulty.",
+    "src/game/operations.ts": "Three authored schedules reuse existing environments and enemy definitions. Shared supply clock for the Blackout simulation and HUD.",
+    "src/game/combat.ts": "Shared Heavy Rail and splash filters preserve live same-lane geometry, stable ordering on ties and the original impact radius.",
+    "src/game/combat-history.ts": "Aggregate six lanes, the first breach, launch-time upgrades, shielding, effective damage, overkill and armed losses per attempt. Salvage never counts as enemy destruction.",
+    "src/game/operation-mastery.ts": "Read-only operation-specific evaluation. Only an intact authored operation win qualifies. No progression or combat changes."
+  },
+  "evidence": "web/docs/EXPEDITION_1_6.md, tests/{combat-history,operation-mastery,tactical-visualization}.test.ts and scripts/research/expedition-1.6.cjs"
+}
