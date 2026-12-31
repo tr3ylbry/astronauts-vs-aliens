@@ -2,7 +2,11 @@ import "./style.css";
 import "./expedition.css";
 import "./mastery.css";
 import "./operations.css";
-import { OPERATIONS } from "./game/operations";
+import { watchOrientation } from "./field-orientation";
+import { updateObjective } from "./objective-track";
+import { installUpgradePreview, updateUpgradePreviews } from "./target-preview";
+import { operationMastery } from "./game/operation-mastery";
+import { OPERATIONS, operationIds } from "./game/operations";
 import { Commendations } from "./commendations";
 import { waveTitle, formation, fieldIntel, purchaseImpact, changeReport, supplyStatus } from "./tactical";
 import { CampaignRecords, mastery, objectives } from "./mastery";
@@ -46,6 +50,8 @@ validateContent();
 for (const op of Object.values(OPERATIONS))
   validateContent({ ...MISSIONS, [op.host]: { ...MISSIONS[op.host], waves: op.waves } });
 const commendations = new Commendations();
+const honors = new Commendations("Operation mastery");
+let firstMastery = false;
 let previousBest: ReturnType<CampaignRecords["best"]>;
 const simulation = new Simulation();
 const records = new CampaignRecords();
@@ -159,13 +165,13 @@ app.innerHTML = `
     <p id="save-warning" class="save-warning" role="status" hidden></p><p id="terrain-note" class="terrain-note">Open terrain. All nine defenders available.</p>
     <div class="play-layout">
       <section class="battle-panel" aria-label="Mission Control">
-        <div class="telemetry"><div class="telemetry-item"><span class="micro-label">SPACEBUCKS</span><strong id="credit-balance" class="credits" role="group" aria-label="230 credits available"><span aria-hidden="true">◈</span> <span id="credits">230</span></strong></div><div class="telemetry-item"><span class="micro-label">OUTPOST INTEGRITY</span><strong id="integrity" class="integrity" aria-label="3 shields remaining">◆ ◆ ◆</strong></div><div class="telemetry-item wave-item"><span class="micro-label"><span id="current-difficulty" hidden>HARD</span>WAVE <span id="wave-number">0</span> / ${MAPS.canyon.waves.length}</span><span class="wave-track" aria-hidden="true">${MAPS.canyon.waves.map((_, i) => `<i data-wave="${i + 1}"></i>`).join("")}</span></div><div class="time-controls"><button id="speed" aria-label="Switch to double speed" title="Simulation speed, independent of difficulty">1×</button><button id="pause" disabled aria-label="Pause Mission">Ⅱ <span>Pause</span></button></div></div>
-        <div class="battle-scroll"><div class="board-stack"><div id="phaser" aria-hidden="true"></div><div id="battle-grid" class="battle-grid" role="grid" aria-label="Battlefield, 6 lanes and 9 columns" aria-describedby="grid-help"></div><div id="overlay" class="mission-overlay"><div class="overlay-card"><span class="overline">A TRANSMISSION FROM THE FRONTIER</span><div class="overlay-orbit">${helmet}</div><h2 id="overlay-title">Home is behind you.<br>Hold the line.</h2><p id="overlay-body">Defend the canyon through four incoming waves.<br>Deploy your crew. Keep the outpost standing.</p><div id="mode-choice" class="mode-choice"><span>Standalone · no saved stars.</span><button id="campaign-entry" class="nav-button" aria-haspopup="dialog" disabled>Explore Campaign ${actionArrow}</button></div><p id="result-distinction" hidden></p><p id="mission-rating" class="mission-rating" hidden></p><button id="start" class="primary-button" disabled><span>Preparing the mission…</span> ${actionArrow}</button><button id="plan" class="secondary-button" aria-haspopup="dialog" hidden>Inspect Field</button><div id="campaign-result-actions" class="campaign-result-actions" hidden><button id="campaign-next" class="secondary-button"><span id="campaign-next-label">Next Mission</span> ${actionArrow}</button><button id="campaign-return" class="secondary-button">Mission Control</button></div><p id="overlay-note" class="overlay-note">Pick a defender, then choose a tile. That's your first move.</p>${missionReceipt}${tacticalReportMarkup}</div></div></div></div>
+        <div class="telemetry"><div class="telemetry-item"><span class="micro-label">WALLET</span><strong id="credit-balance" class="credits" role="group" aria-label="230 credits available"><span aria-hidden="true">◈</span> <span id="credits">230</span></strong></div><div class="telemetry-item"><span class="micro-label">OUTPOST INTEGRITY</span><strong id="integrity" class="integrity" aria-label="3 shields remaining">◆ ◆ ◆</strong></div><div class="telemetry-item wave-item"><span class="micro-label"><span id="current-difficulty" hidden>HARD</span>WAVE <span id="wave-number">0</span> / ${MAPS.canyon.waves.length}</span><span class="wave-track" aria-hidden="true">${MAPS.canyon.waves.map((_, i) => `<i data-wave="${i + 1}"></i>`).join("")}</span></div><div class="time-controls"><button id="speed" aria-label="Switch to double speed" title="Simulation speed, independent of difficulty">1×</button><button id="pause" disabled aria-label="Pause Mission">Ⅱ <span>Pause</span></button></div></div>
+        <div class="battle-scroll"><div class="board-stack"><div id="phaser" aria-hidden="true"></div><div id="battle-grid" class="battle-grid" role="grid" aria-label="Battlefield, 6 lanes and 9 columns" aria-describedby="grid-help"></div><div id="overlay" class="mission-overlay"><div class="overlay-card"><span class="overline">A TRANSMISSION FROM THE FRONTIER</span><div class="overlay-orbit">${helmet}</div><h2 id="overlay-title">Home is behind you.<br>Hold the line.</h2><p id="overlay-body">Defend the canyon through four incoming waves.<br>Deploy your crew. Keep the outpost standing.</p><div id="mode-choice" class="mode-choice"><span>Standalone · no saved stars.</span><button id="campaign-entry" class="nav-button" aria-haspopup="dialog" disabled>Explore Campaign ${actionArrow}</button></div><p id="result-distinction" hidden></p><p id="mission-rating" class="mission-rating" hidden></p><button id="start" class="primary-button" disabled><span>Preparing the mission…</span> ${actionArrow}</button><button id="plan" class="secondary-button" aria-haspopup="dialog" hidden>Inspect Field</button><div id="campaign-result-actions" class="campaign-result-actions" hidden><button id="campaign-next" class="secondary-button"><span id="campaign-next-label">Next Mission</span> ${actionArrow}</button><button id="operation-next" class="secondary-button" hidden></button><button id="campaign-return" class="secondary-button">Mission Control</button></div><p id="overlay-note" class="overlay-note">Pick a defender, then choose a tile. That's your first move.</p>${missionReceipt}${tacticalReportMarkup}</div></div></div></div>
         <div class="tactical-rail">
-        <div id="objective-track" hidden></div>
-        <div id="op-forecast" hidden></div>
         <div id="lane-alerts" role="status" aria-atomic="true"></div>
         <div id="boss-track" hidden></div>
+        <div id="objective-track" hidden></div>
+        <div id="op-forecast" hidden></div>
         <div class="wave-control"><div class="wave-copy"><p id="wave-forecast" class="wave-forecast" aria-label="Wave briefing"><span id="wave-title"></span><span id="wave-composition"></span><span id="wave-tactic"></span></p><p id="wave-timing" class="wave-timing"></p><p id="wave-risk" class="wave-risk"></p></div><button id="call-wave" class="call-wave" disabled aria-describedby="wave-timing wave-risk" aria-keyshortcuts="N">Call Next Wave <span>+0</span></button><button aria-describedby="field-preview" id="terrain-action" class="call-wave" hidden disabled aria-keyshortcuts="G">Field Tool</button><span id="field-preview" hidden></span></div><div class="threat-strip"><p id="incoming-summary" aria-label="Incoming threats">Watching the approaches · next 5 seconds</p><div class="field-actions"><button id="salvage" class="salvage-button" aria-pressed="false" aria-label="Salvage a defender, recover 40% of its cost">⌁ Salvage <kbd>X</kbd></button><button id="field-zoom" aria-pressed="false" aria-label="Enlarge battlefield">⊕ Enlarge Field</button></div></div><aside id="passed-threat" hidden aria-label="Passed firing coverage"><p id="passed-summary" role="status"></p><details id="direction-help"><summary>Why can’t they fire?</summary><p>Fresh shots travel right. The marked hostile has passed the guns’ direct firing lines. If an empty forward firing tile remains, place a gun there and check armor. Salvage can open an occupied tile, but cannot restore a firing line after the hostile passes every legal muzzle. Removing its blocker lets it advance and may cost a shield. Splash and shots already in flight may still help. Farther-right placements can defend future arrivals.</p></details></aside><div class="field-status"><span id="status"><span class="signal-dot"></span> Awaiting your command</span><span id="coverage-status" class="coverage-status"></span><span id="defense-alert" class="defense-alert"></span><span id="countdown">4 WAVES · 3 SHIELDS · ONE OUTPOST</span></div>
         <div id="lesson" hidden><span></span><button id="counter" hidden>Choose Augie</button><button id="dismiss-lesson" aria-label="Dismiss tip">×</button></div>
         <p id="grid-help" class="grid-help"><span>On the field: <kbd>1</kbd>–<kbd>9</kbd> select crew</span><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> deploy</span><span><kbd>P</kbd> pause · <kbd>X</kbd> salvage</span><span class="touch-help">Tap crew, then a tile. Enlarge for bigger targets.</span></p></div>
@@ -184,13 +190,13 @@ app.innerHTML = `
         })
         .join(
           "",
-        )}</div><div class="crew-details"><div id="selected-detail"><strong>Astro Joe</strong><span>Steady fire. Your first line of defense.</span></div><div id="upgrade-options" class="upgrade-options" role="group" aria-label="In-mission defender specializations" hidden></div><div class="crew-detail-actions"><button id="crew-stats-toggle" class="secondary-button" aria-expanded="false" aria-controls="crew-stats">Unit Stats</button></div><section id="crew-stats" popover="auto" aria-labelledby="crew-stats-title"><button class="dialog-close" aria-label="Close Unit Stats">×</button><span class="eyebrow">CREW READOUT</span><h3 id="crew-stats-title">Astro Joe</h3><dl></dl></section></div></aside>
+        )}</div><div class="crew-details"><div id="selected-detail"><strong>Astro Joe</strong><span>Steady fire. Your first line of defense.</span></div><div id="upgrade-options" class="upgrade-options" role="group" aria-label="In-mission defender specializations" hidden></div><div class="crew-detail-actions"><button id="back-deploy" class="secondary-button" hidden>Back to Crew</button><button id="crew-stats-toggle" class="secondary-button" aria-expanded="false" aria-controls="crew-stats">Unit Stats</button></div><section id="crew-stats" popover="auto" aria-labelledby="crew-stats-title"><button class="dialog-close" aria-label="Close Unit Stats">×</button><span class="eyebrow">CREW READOUT</span><h3 id="crew-stats-title">Astro Joe</h3><dl></dl></section></div></aside>
     </div>
     <div class="dispatch" id="announcement" role="status" aria-live="polite" aria-atomic="true">Select a crew member to get started.</div>
     <footer><span><span class="footer-dot"></span> MADE FOR THE JOY OF BUILDING.</span><span>A school project, reimagined. <button id="credits-open">Meet the Original Team ${actionArrow}</button></span></footer>
   </main>
   <dialog id="intel-dialog" aria-labelledby="intel-title"><button class="dialog-close" data-close aria-label="Close inspection">×</button><span class="eyebrow">TACTICAL PAUSE</span><h2 id="intel-title">Field Intel</h2><div id="intel-content"></div><div class="dialog-actions"><button class="primary-button" data-close>Back to Pause</button></div></dialog>
-  <dialog id="guide-dialog" aria-labelledby="guide-title"><button class="dialog-close" data-close aria-label="Close Field Guide">×</button><span class="eyebrow">FIELD GUIDE / 001</span><h2 id="guide-title">Every outpost starts<br>with a good plan.</h2><ol><li><strong>Deploy.</strong> Choose one of nine crew cards, then click or tap an empty tile. Tanks absorb 80% of ordinary fire: ${TOWERS.tars.name} ignores plating; plasma and explosives partially pierce it. Astro Joe X and Moon Zeus hit clusters; the Frontier Flagship fires three rounds into one lane.</li><li><strong>Fund the Mission.</strong> Money Bushes produce 25 credits every 6 seconds; Money Trees produce 60 every 8. The outpost provides 30 every 5 seconds while supply is online.</li><li><strong>Buy Time.</strong> Asteroids block enemies. Place attackers behind them. Acid pools on Sky Bridge and The Nest prevent deployment, but aliens can cross them. Salvage returns 40% of a defender's cost.</li><li><strong>Hold the Line.</strong> Clear four waves. An alien reaching the left edge costs one shield. Lose all three and the outpost falls.</li></ol><p>Tab to the field to use shortcuts. Choose crew with 1–9, move with the arrow keys and deploy with Enter or Space. P pauses, X selects salvage, and Escape cancels selection. Moving to another tab pauses the mission. N calls an eligible wave early. G activates the available field tool.</p><p><strong>Bridge Escorts.</strong> In Bridge Under Siege and Crossfire a ManHunter shields other alien types within 0.9 tiles in its lane, reducing damage by 25%. Use splash to hit the escort and its group together.</p><p><strong>Plan a Defense.</strong> Pause and choose Inspect Field for lane health, enemy effects and upgrades. Hover or focus an empty tile to preview firing direction, splash at the nearest target, a barrier or income. In phone landscape, Crew opens beside the field.</p><p><strong>Special Operations.</strong> Win each sector’s second mission to unlock a separate operation in Campaign. Crossfire tests tight and spread formations. Blackout cuts supply for 25 seconds at a time. Containment sends twin bosses. Wins earn cosmetic commendations.</p><p><strong>Choose Your Pace.</strong> After a wave finishes entering, Call Next Wave brings the next arrival to three game seconds from now. Gain two credits per whole second saved, up to 40 per wave. Later waves move earlier by the same amount; surviving aliens stay on the field. Each wave can pay once. Lane warnings show actual arrivals in the next five game seconds: an arrow for ordinary enemies, a diamond for plated Tanks, and !! for Gargantua.</p><p><strong>Mastery.</strong> Each Normal campaign mission has an optional medal. Spending includes deployments, upgrades and field tools. Salvage restores credits without undoing spending. Randomized formations are practice. Reuse a lane seed with the same mission and difficulty to retry without changing your records.</p><p><strong>Read the Field.</strong> At the left edge, ! means exposed, ◇ means a Tank needs a counter, ○ marks a sheltered alien, + marks critical health and × warns of a slam. The lane report explains each warning. Blue sparks mark resisted hits: plating or escort shelter. Mint impacts mark unresisted hits. An orange outline marks a defender taking damage; a triangle and critical label mark health below 30%. On phones, Enlarge Field gives a closer view you can pan; Overview restores the whole field.</p><p><strong>Specialize and Adapt.</strong> Select a deployed Astro Joe, Augie, Moon Zeus or Asteroid to inspect two paid upgrade paths; choose one per defender for this mission. Salvage returns 40% of the base price. Upgrade costs are nonrefundable. Bridge Under Siege and Heart of the Swarm offer paid field tools with G and a visible cooldown button. Review Combat Analysis after a mission for damage, spending and income by defender type.</p><h3 class="guide-subtitle">Know the Invaders</h3><div class="alien-guide">${Object.entries(
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><button class="dialog-close" data-close aria-label="Close Field Guide">×</button><span class="eyebrow">FIELD GUIDE / 001</span><h2 id="guide-title">Every outpost starts<br>with a good plan.</h2><ol><li><strong>Deploy.</strong> Choose one of nine crew cards, then click or tap an empty tile. Tanks absorb 80% of ordinary fire: ${TOWERS.tars.name} ignores plating; plasma and explosives partially pierce it. Astro Joe X and Moon Zeus hit clusters; the Frontier Flagship fires three rounds into one lane.</li><li><strong>Fund the Mission.</strong> Money Bushes produce 25 credits every 6 seconds; Money Trees produce 60 every 8. The outpost provides 30 every 5 seconds while supply is online.</li><li><strong>Buy Time.</strong> Asteroids block enemies. Place attackers behind them. Acid pools on Sky Bridge and The Nest prevent deployment, but aliens can cross them. Salvage returns 40% of a defender's cost.</li><li><strong>Hold the Line.</strong> Clear four waves. An alien reaching the left edge costs one shield. Lose all three and the outpost falls.</li></ol><p>Tab to the field to use shortcuts. Choose crew with 1–9, move with the arrow keys and deploy with Enter or Space. P pauses, X selects salvage, and Escape cancels selection. Moving to another tab pauses the mission. N calls an eligible wave early. G activates the available field tool.</p><p><strong>Bridge Escorts.</strong> In Bridge Under Siege and Crossfire a ManHunter shields other alien types within 0.9 tiles in its lane, reducing damage by 25%. Use splash to hit the escort and its group together.</p><p><strong>Plan a Defense.</strong> Pause and choose Inspect Field for lane health, enemy effects and upgrades. Hover or focus an empty tile to preview firing direction, splash at the nearest target, a barrier or income. Focus or hover a specialization for its estimated targets. A double ring marks a possible Heavy Rail follow-up. Blue arcs show escort protection. × marks a passed target at the muzzle. × followed by a number counts nearby hostiles, + followed by a number counts arrivals. Formation rows are groups, not lane numbers. Times run from wave start. In phone landscape, Crew opens beside the field.</p><p><strong>Special Operations.</strong> Win each sector’s second mission to unlock a separate operation in Campaign. Crossfire tests tight and spread formations. Blackout cuts supply for 25 seconds at a time. Containment sends twin bosses. Wins earn cosmetic commendations. Hold all three shields and meet the operation objective to earn mastery. Calling the final wave early moves the Blackout deadline too.</p><p><strong>Choose Your Pace.</strong> After a wave finishes entering, Call Next Wave brings the next arrival to three game seconds from now. Gain two credits per whole second saved, up to 40 per wave. Later waves move earlier by the same amount; surviving aliens stay on the field. Each wave can pay once. Lane warnings show actual arrivals in the next five game seconds: an arrow for ordinary enemies, a diamond for plated Tanks, and !! for Gargantua.</p><p><strong>Mastery.</strong> Each Normal campaign mission has an optional medal. Spending includes deployments, upgrades and field tools. Salvage restores credits without undoing spending. Randomized formations are practice. Reuse a lane seed with the same mission and difficulty to retry without changing your records.</p><p><strong>Read the Field.</strong> At the left edge, ! means exposed, ◇ means a Tank needs a counter, ○ marks a sheltered alien, + marks critical health, ≡ marks concentrated pressure and × warns of a slam. The lane report explains each warning. Blue sparks mark resisted hits: plating or escort shelter. Mint impacts mark unresisted hits. An orange outline marks a defender taking damage; a triangle and critical label mark health below 30%. On phones, Enlarge Field gives a closer view you can pan; Overview restores the whole field.</p><p><strong>Specialize and Adapt.</strong> Select a deployed Astro Joe, Augie, Moon Zeus or Asteroid to inspect two paid upgrade paths; choose one per defender for this mission. Salvage returns 40% of the base price. Upgrade costs are nonrefundable. Bridge Under Siege and Heart of the Swarm offer paid field tools with G and a visible cooldown button. Review Combat Analysis after a mission for damage, spending and income by defender type.</p><h3 class="guide-subtitle">Know the Invaders</h3><div class="alien-guide">${Object.entries(
     ENEMIES,
   )
     .map(
@@ -233,8 +239,6 @@ const wavePanel = document.querySelector<HTMLElement>(".wave-control")!;
 const waveTiming = get("wave-timing");
 window.addEventListener("resize", () => {
   wavePanel.style.minHeight = "";
-  if (upgradeTarget && !document.querySelector("dialog[open]") && simulation.snapshot().phase === "playing")
-    requestAnimationFrame(() => get("upgrade-options").scrollIntoView({block: "nearest"}));
 });
 const directionSummary = document.querySelector<HTMLElement>("#direction-help summary")!;
 directionSummary.addEventListener("pointerdown", (event) => {
@@ -476,6 +480,8 @@ function renderSelection(state: Snapshot): void {
     }
   }
   upgradeBox.hidden = !installed || choices.length === 0;
+  get("back-deploy").hidden = upgradeBox.hidden;
+  if (installed && choices.length && !installed.upgrade) updateUpgradePreviews(upgradeBox, state, installed);
   upgradeBox.querySelectorAll<HTMLButtonElement>("button[data-upgrade]").forEach((button) => {
     const choice = choices.find((item) => item.id === button.dataset.upgrade);
     button.disabled = state.phase !== "playing" || !choice || state.credits < choice.cost;
@@ -485,7 +491,12 @@ function renderSelection(state: Snapshot): void {
     : readout.status;
   const preview = showBudget && selected && selected !== "salvage" && !installed
     ? purchaseImpact(state, TOWERS[selected].cost) : "";
+  const caution = simulation.operation === "blackout" && state.wave === 4 && !simulation.latePurchases
+    ? "Buying or upgrading now forfeits Night Watch."
+    : simulation.operation === "crossfire" && state.economy.purchases === 12 && !installed
+    ? "Another deployment forfeits Elite Twelve." : "";
   const lines = [readout.title, readout.description, status + preview];
+  if (caution && selected && selected !== "salvage" && state.integrity === 3) lines.push(caution);
   const detailSignature = lines.join("|");
   if (detail.dataset.signature === detailSignature) return;
   detail.dataset.signature = detailSignature;
@@ -499,6 +510,13 @@ function renderSelection(state: Snapshot): void {
     }),
   );
 }
+get("back-deploy").addEventListener("click", () => {
+  upgradeTarget = null;
+  renderSelection(simulation.snapshot());
+  const card = cards.find(item => item.dataset.tower === selected) ?? cards[0];
+  revealCrewCard(card);
+  card.focus();
+});
 get("upgrade-options").addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-upgrade]");
   const target = upgradeTarget;
@@ -574,9 +592,9 @@ for (let row = 0; row < ROWS; row++) {
         selected === "salvage"
           ? simulation.remove(row, col)
           : simulation.place(selected, row, col);
-      announce(
-        result.ok && caution ? `${result.message} ${caution}` : result.message,
-      );
+      const limit = result.ok && selected !== "salvage" && simulation.operation === "crossfire"
+        && simulation.snapshot().economy.purchases === 12;
+      announce([result.message, result.ok && caution, limit && "Twelve deployed. Another purchase misses Elite Twelve. Upgrades are safe."].filter(Boolean).join(" "));
       if (result.ok) upgradeTarget = null;
       button.classList.toggle("invalid-cell", !result.ok);
       setTimeout(() => button.classList.remove("invalid-cell"), 400);
@@ -613,10 +631,13 @@ function render(state: Snapshot): void {
   const operation = simulation.operation;
   const op = operation && OPERATIONS[operation];
   const ratedCampaign = campaignMode && !challenged && !practice && !op;
-  if (operation && state.phase === "won" && completedAttempt !== simulation.attemptId) {
+  if (campaignMode && operation && state.phase === "won" && completedAttempt !== simulation.attemptId) {
     completedAttempt = simulation.attemptId;
     if (campaignSave.progress.best[OPERATIONS[operation].host]) {
       commendations.award(operation);
+      const earned = operationMastery(simulation, state)?.earned;
+      firstMastery = !!earned && !honors.earned.has(operation);
+      if (earned) honors.award(operation);
       audio.play("medal");
     }
   }
@@ -708,17 +729,7 @@ function render(state: Snapshot): void {
     }
   }
   const objectiveTrack = get("objective-track");
-  objectiveTrack.hidden = !practice && !ratedCampaign && !op;
-  if (!objectiveTrack.hidden) {
-    const forecast = state.wave >= 3 && simulation.operationLanes(state.wave).length && state.enemies.some(e => e.kind === "tank")
-      ? state.wave : state.nextWave?.number ?? state.wave;
-    const lanes = simulation.operationLanes(forecast);
-    objectiveTrack.textContent = op ? op.title + " · " + (operation === "blackout" ? supplyStatus(state.elapsed) + " · " : "") +
-      (lanes.length ? "Wave " + forecast + " · Heavy lanes " + lanes.join(" & ") : op.commendation)
-      : practice ? "Practice · Seed " + seed + " · Progress off"
-      : objective.name + " · " + objective.detail + purchaseImpact(state, 0);
-    objectiveTrack.title = op ? op.tactics : practice ? "Retry keeps this lane arrangement" : objectives[state.mission].goal;
-  }
+  updateObjective(objectiveTrack, simulation, state, ratedCampaign, objective);
   updateLesson(state);
   const track = get("boss-track");
   track.hidden = !bosses.length || state.phase === "lost";
@@ -797,7 +808,7 @@ function render(state: Snapshot): void {
     diagram.hidden = !diagramKey;
     diagram.replaceChildren();
     if (upcoming && expected.length) {
-      const preview = formation(simulation.waves[upcoming.number - 1]);
+      const preview = formation(simulation.waves[upcoming.number - 1], true);
       preview.querySelector("small")!.prepend("Next · L" + expected.join(" + L") + " · ");
       diagram.append(preview);
     }
@@ -867,7 +878,8 @@ function render(state: Snapshot): void {
   }
   waveTiming.textContent = timing;
   waveTiming.hidden = !timing;
-  get("wave-risk").textContent = risk;
+  get("wave-risk").textContent = operation === "blackout" && upcoming?.number === 4 && upcoming.canLaunch
+    ? "Calling now moves the Night Watch cutoff to 3s. " + risk : risk;
   get("incoming-summary").textContent = state.incoming.length
     ? state.incoming
         .map(
@@ -990,7 +1002,8 @@ function render(state: Snapshot): void {
   if (state.wave !== lastWave) {
     if (state.wave > 0)
       announce(
-        `Wave ${state.wave}: ${waveTitle(simulation.waves[state.wave - 1].title)}.`,
+        `Wave ${state.wave}: ${waveTitle(simulation.waves[state.wave - 1].title)}.` +
+        (operation === "blackout" && state.wave === 4 ? " Night Watch cutoff. Further purchases or upgrades miss mastery." : ""),
       );
     lastWave = state.wave;
   }
@@ -1015,7 +1028,8 @@ function render(state: Snapshot): void {
     document.body.classList.toggle("mission-ended", !receipt.hidden);
     const distinction = get("result-distinction");
     distinction.hidden = true;
-    distinction.classList.remove("sector-win", "chapter-win");
+    distinction.classList.remove("sector-win", "chapter-win", "insignia");
+    get("operation-next").hidden = true;
     if (!receipt.hidden) {
       inspector.close();
       upgradeTarget = null;
@@ -1150,13 +1164,19 @@ function render(state: Snapshot): void {
       )
         note.textContent = "All six frontiers secured. " + campaignSummary(campaignSave.progress).stars +
           "/18 stars · " + CAMPAIGN_ORDER.filter(id => records.best(id)?.medal).length + "/6 mastery medals · " +
-          commendations.earned.size + "/3 commendations. Visit Special Operations in Mission Control.";
-      if (ratedCampaign && state.phase === "won" && (mission.order === 2 || mission.order === 4)) {
-        const unlocked = Object.values(OPERATIONS).find(item => item.host === state.mission);
-        if (unlocked) note.textContent += " " + unlocked.title + " available in Special Operations.";
+          commendations.earned.size + "/3 commendations · " + honors.earned.size + "/3 operations mastered. Visit Special Operations in Mission Control.";
+      if (ratedCampaign && state.phase === "won" && campaignSave.progress.best[state.mission]) {
+        const unlocked = operationIds.find(id => OPERATIONS[id].host === state.mission);
+        if (unlocked) {
+          if (mission.order < CAMPAIGN_ORDER.length)
+            note.textContent += " " + OPERATIONS[unlocked].title + " available in Special Operations.";
+          const button = get("operation-next");
+          button.hidden = false;
+          button.textContent = "Review " + OPERATIONS[unlocked].title;
+        }
       }
       if (challenged && !practice)
-        note.textContent = `${difficultyName} · ${state.phase === "won" ? "Badge earned. " : ""}Results do not save stars or unlock missions. ${badges.warning}`;
+        note.textContent = `${difficultyName} · ${state.phase === "won" ? "Badge earned. " : ""}Results do not save stars or unlock missions. ${state.phase === "lost" ? advice : ""} ${badges.warning}`;
       if (ratedCampaign) {
         const report = document.createElement("p");
         report.textContent = changeReport(state, previousBest, objective);
@@ -1167,13 +1187,23 @@ function render(state: Snapshot): void {
         distinction.hidden = false;
         distinction.textContent = state.phase === "won" && commendations.earned.has(operation)
           ? "★ " + op.commendation + " · Commendation earned" : "Special Operation · Stars unchanged";
-        note.textContent = op.tactics + " " + commendations.warning;
+        const honor = operationMastery(simulation, state);
+        if (honor && state.phase === "won" && commendations.earned.has(operation)) {
+          distinction.classList.toggle("insignia", honor.earned);
+          const saved = honors.earned.has(operation);
+          distinction.textContent += " · " + honor.name + (honor.earned
+            ? firstMastery ? " · New Mastery" : " · Mastered Again"
+            : " · Mastery missed" + (saved ? " (previously earned)" : ""));
+        }
+        note.textContent = [state.phase === "lost" ? advice : honor && !honor.earned
+          ? "For " + honor.name + ", keep all shields. " + honor.goal : advice,
+          commendations.warning, honors.warning].filter(Boolean).join(" ");
       }
       if (practice) {
         title.textContent = mission.title + (state.phase === "won" ? " complete." : " lost.");
         distinction.hidden = false;
         distinction.textContent = "Practice · Seed " + seed + " · Progress off";
-        note.textContent = "Play again to retry this formation.";
+        note.textContent = advice + " Play again to retry this formation.";
       }
       announce(
         state.phase === "won"
@@ -1462,6 +1492,7 @@ function finishDialog(dialog: HTMLDialogElement): void {
   render(simulation.snapshot());
   if (dialog.id === "intel-dialog") start.focus();
   if (dialog.id === "audio-settings") get("audio-mix").focus();
+  realignField();
 }
 for (const id of [
   "audio-settings",
@@ -1502,10 +1533,10 @@ function updateCampaign(): void {
   }
   campaignBoard.update(
     records, campaignSave.progress,
-    [campaignSave.warning, badges.warning, records.warning, commendations.warning].filter(Boolean).join(" "),
+    [campaignSave.warning, badges.warning, records.warning, commendations.warning, honors.warning].filter(Boolean).join(" "),
     state.phase === "playing" || state.phase === "paused",
     simulation.operation ? OPERATIONS[simulation.operation].title : MISSIONS[state.mission].title,
-    commendations.earned,
+    commendations.earned, honors.earned,
   );
 }
 function openCampaign(): void {
@@ -1565,7 +1596,8 @@ function prepareCampaign(id: MissionId): void {
 }
 get("plan").addEventListener("click", () => {
   if (simulation.snapshot().phase !== "paused") return;
-  fieldIntel(simulation, get("intel-content"));
+  const panel = get("objective-track");
+  fieldIntel(simulation, get("intel-content"), panel.hidden ? "" : panel.textContent ?? "");
   openDialog("intel-dialog");
   get("intel-dialog").scrollTop = 0;
 });
@@ -1582,7 +1614,7 @@ function setCommands(open: boolean) {
   document.body.classList.toggle("command-open", open);
   get("crew-jump").setAttribute("aria-expanded", String(open));
 }
-compactField.addEventListener("change", () => setCommands(false));
+const realignField = watchOrientation(compactField, () => setCommands(false));
 get("close-commands").addEventListener("click", () => {
   upgradeTarget = null;
   renderSelection(simulation.snapshot());
@@ -1603,6 +1635,13 @@ get("crew-jump").addEventListener("click", () => {
 });
 get("campaign-entry").addEventListener("click", openCampaign);
 get("campaign-return").addEventListener("click", openCampaign);
+get("operation-next").addEventListener("click", () => {
+  const mission = simulation.snapshot().mission;
+  const id = operationIds.find(key => OPERATIONS[key].host === mission);
+  if (!id || !campaignSave.progress.best[mission]) return;
+  openCampaign();
+  campaignBoard.review(mission, id);
+});
 get("campaign-next").addEventListener("click", () => {
   const next = CAMPAIGN_ORDER[MISSIONS[simulation.snapshot().mission].order];
   if (!next) return;
@@ -1635,6 +1674,7 @@ get("campaign-reset-confirm").addEventListener("click", () => {
   campaignSave.reset();
   badges.reset();
   commendations.reset();
+  honors.reset();
   records.reset();
   // Refresh an existing outcome without allowing its already-observed win to save again.
   completion = null;
@@ -1794,6 +1834,8 @@ async function initialize(): Promise<void> {
       reducedMotion: () => reducedMotion,
       artStyle: () => artStyle,
       cursor: () => cursor,
+      inspect: () => upgradeTarget,
+      previewUpgrade: installUpgradePreview(get("upgrade-options")),
       onState: render,
       onEvent: (event) => {
         if (event.type === "upgraded") audio.play("upgrade");

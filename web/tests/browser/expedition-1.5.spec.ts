@@ -153,6 +153,8 @@ test("Crossfire victory saves a commendation without changing campaign progress"
   await page.getByRole("button", { name: "Back to Pause", exact: true }).click();
   await page.locator("#start").click();
   await expect(page.locator("#result-distinction")).toContainText("Bridge Sentinel", {timeout: 115000});
+  await expect(page.locator("#result-distinction")).toContainText("Elite Twelve · Mastery missed");
+  expect(await page.evaluate(() => localStorage.getItem("ava-operation-mastery-v1"))).toBeNull();
   await expect(page.locator("#mission-rating")).toBeHidden();
   await expect(page.locator("#campaign-next")).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("ava-campaign"))).toBe(save);
