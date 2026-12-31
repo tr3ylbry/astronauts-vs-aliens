@@ -18,7 +18,8 @@ import type { Difficulty } from "./challenges";
 
 import { EARLY_WAVE_LEAD, earlyWaveReward, spawnWarnings } from "./waves";
 import type { SpawnWarning } from "./waves";
-import { canAimForward, HIT_RADIUS, MUZZLE_OFFSET } from "./combat";
+import { canAimForward, HIT_RADIUS, MUZZLE_OFFSET, railTarget, withinSplash } from "./combat";
+import { CombatHistory } from "./combat-history";
 import { upgradeFor } from "./upgrades";
 import { gargantuaSlamCharging, shelteredByManhunter } from "./alien-abilities";
 import type { UpgradeId } from "./upgrades";
@@ -208,7 +209,11 @@ export class Simulation {
   private lastDamager = new Map<number, TowerKind>();
   private terrainReadyTick = 0;
   private terrainEndTick = 0;
-  private arrivals = Array<number>(ROWS).fill(0);
+  private history = new CombatHistory();
+  private lateOrders = 0;
+  get latePurchases() { return this.lateOrders; }
+  get armedLosses() { return this.history.armedLosses; }
+  combatReport() { return this.history.report(); }
   private breaches: { row: number; kind: EnemyKind; elapsed: number; piercing: boolean }[] = [];
   private ledger: { elapsed: number; income: number; spent: number }[] = [];
 
@@ -220,7 +225,7 @@ export class Simulation {
   analysis() {
     const end = this.balancePoint();
     return {
-      arrivals: [...this.arrivals],
+      arrivals: this.history.lanes.map(lane => lane.arrivals),
       breaches: this.breaches.map(event => ({ ...event })),
       ledger: [...this.ledger.filter(point => point.elapsed < end.elapsed).map(point => ({ ...point })), end],
     };
@@ -427,7 +432,8 @@ export class Simulation {
     this.lastDamager.clear();
     this.terrainReadyTick = 0;
     this.terrainEndTick = 0;
-    this.arrivals.fill(0);
+    this.history = new CombatHistory();
+    this.lateOrders = 0;
     this.support = { absorbed: 0, acidDamage: 0, acidHits: 0, bridgePeak: 0, slowed: 0 };
     this.slowed.clear();
     this.breaches = [];
@@ -493,7 +499,9 @@ export class Simulation {
       this.terrainReadyTick = this.ticks + Math.round(20 / STEP);
       this.terrainEndTick = this.ticks + Math.round(1.2 / STEP);
       for (const enemy of this.acidTargets()) {
-        this.support.acidDamage += Math.min(enemy.health, 65);
+        const effective = Math.min(enemy.health, 65);
+        this.support.acidDamage += effective;
+        this.history.lanes[enemy.row].acidDamage += effective;
         this.support.acidHits++;
         enemy.health -= 65;
         this.lastDamager.delete(enemy.id);
@@ -600,6 +608,8 @@ export class Simulation {
     this.credits -= definition.cost;
     this.economy.spent += definition.cost;
     this.economy.purchases++;
+    this.history.deploy(row, kind, this.ticks * STEP);
+    if (this.operation === "blackout" && this.wave === 4) this.lateOrders++;
     this.defenderStats[kind].deployed++;
     this.defenderStats[kind].spent += definition.cost;
     this.towers.push({
@@ -638,6 +648,8 @@ export class Simulation {
     this.specialSpending.upgrades += definition.cost;
     this.defenderStats[tower.kind].spent += definition.cost;
     tower.upgrade = definition.id;
+    this.history.upgrade(definition.id);
+    if (this.operation === "blackout" && this.wave === 4) this.lateOrders++;
     this.events.push({ type: "upgraded", row, x: col + 0.5, entityId: tower.id, kind: tower.kind });
     return { ok: true, message: `${TOWERS[tower.kind].name} specialized: ${definition.name} for ${definition.cost} credits.` };
   }
@@ -654,6 +666,7 @@ export class Simulation {
       return { ok: false, message: "Choose a deployed defender to salvage." };
     const [tower] = this.towers.splice(index, 1);
     this.defenderStats[tower.kind].salvaged++;
+    this.history.departure(tower, "salvaged");
     const refund = Math.floor(TOWERS[tower.kind].cost * 0.4);
     this.credits += refund;
     this.economy.salvage += refund;
@@ -722,7 +735,10 @@ export class Simulation {
   }
 
   /** Preserve combat health results; account for only actual damage, not overkill. */
-  private damageEnemy(enemy: Enemy, projectile: Projectile, sheltered: boolean): number {
+  private damageEnemy(
+    enemy: Enemy, projectile: Projectile, sheltered: boolean,
+    impact: "direct" | "rail" | "splash" = "direct",
+  ): number {
     const rawDamage = damageAgainstArmor(
       projectile.damage,
       ENEMIES[enemy.kind].armor,
@@ -730,6 +746,7 @@ export class Simulation {
     ) * (sheltered ? 0.75 : 1);
     if (enemy.health > 0) {
       const effective = Math.min(enemy.health, rawDamage);
+      this.history.hit(enemy, projectile, effective, rawDamage - effective, sheltered, impact);
       const tally = this.defenderStats[projectile.kind];
       tally.effectiveDamage += effective;
       if (ENEMIES[enemy.kind].armor > 0) tally.armoredDamage += effective;
@@ -737,6 +754,25 @@ export class Simulation {
     }
     enemy.health -= rawDamage;
     return rawDamage;
+  }
+
+  /** Bites and slam collateral share the same loss and absorption accounting. */
+  private damageDefender(tower: Tower, amount: number, elapsed: number) {
+    if (tower.kind === "wall") {
+      const absorbed = Math.min(tower.health, amount);
+      this.support.absorbed += absorbed;
+      this.history.absorb(tower, absorbed);
+    }
+    tower.health -= amount;
+    tower.lastHitAt = elapsed;
+    const target = { row: tower.row, x: tower.col + 0.5, entityId: tower.id, kind: tower.kind };
+    this.events.push({ type: "defender-hit", ...target, amount });
+    if (tower.health <= 0) {
+      this.economy.losses++;
+      this.defenderStats[tower.kind].lost++;
+      this.history.departure(tower, "destroyed");
+      this.events.push({ type: "defender-lost", ...target });
+    }
   }
 
   private tick(): void {
@@ -756,7 +792,10 @@ export class Simulation {
       this.spawns[this.spawnIndex].at <= elapsed + 1e-9
     ) {
       const spawn = this.spawns[this.spawnIndex++];
-      this.arrivals[spawn.row]++;
+      let simultaneous = 1;
+      for (const enemy of this.enemies)
+        if (enemy.row === spawn.row && enemy.health > 0) simultaneous++;
+      this.history.arrive(spawn.row, simultaneous);
       if (spawn.wave !== this.wave) {
         this.wave = spawn.wave;
         this.events.push({ type: "wave", row: 0, x: 0, amount: this.wave });
@@ -860,25 +899,21 @@ export class Simulation {
         // protects its allies from it, but cannot shield against the next shot.
         const sheltered = this.isShielded(target);
         const splash = radius > 0 ? this.enemies
-          .filter((enemy) => enemy !== target && enemy.health > 0 &&
-            enemy.row === projectile.row && Math.abs(enemy.x - target.x) <= radius)
+          .filter(enemy => withinSplash(enemy, target, radius))
           .map((enemy) => ({ enemy, sheltered: this.isShielded(enemy) })) : [];
-        const through = projectile.upgrade === "rail" && this.enemies
-          .filter(enemy => enemy !== target && enemy.health > 0 &&
-            enemy.row === target.row && enemy.x >= target.x)
-          .sort((a, b) => a.x - b.x)[0];
+        const through = projectile.upgrade === "rail" && railTarget(this.enemies, target);
         const precise = projectile.upgrade === "precision" && ENEMIES[target.kind].health >= 300;
         const primaryDamage = this.damageEnemy(target,
           precise ? { ...projectile, damage: projectile.damage * 1.5 } : projectile, sheltered);
         if (through) {
           const protectedHit = this.isShielded(through);
-          const amount = this.damageEnemy(through, { ...projectile, damage: projectile.damage / 2 }, protectedHit);
+          const amount = this.damageEnemy(through, { ...projectile, damage: projectile.damage / 2 }, protectedHit, "rail");
           this.events.push({
             type: "hit", kind: projectile.kind, entityId: through.id,
             row: through.row, x: through.x, amount, resisted: protectedHit, sheltered: protectedHit,
           });
         }
-        for (const hit of splash) this.damageEnemy(hit.enemy, projectile, hit.sheltered);
+        for (const hit of splash) this.damageEnemy(hit.enemy, projectile, hit.sheltered, "splash");
         projectile.x = COLS + 2;
         this.events.push({
           type: "hit",
@@ -914,6 +949,7 @@ export class Simulation {
         this.bossStrikes.delete(enemy.id);
         this.bossWarnings.delete(enemy.id);
         this.kills++;
+        this.history.lanes[enemy.row].kills++;
         this.credits += ENEMIES[enemy.kind].reward;
         this.economy.bounties += ENEMIES[enemy.kind].reward;
         this.events.push({
@@ -952,28 +988,7 @@ export class Simulation {
       if (blocker) {
         if (enemy.cooldown < 1e-9) {
           const bite = definition.damage * (blocker.upgrade === "fortify" ? 0.6 : 1);
-          if (blocker.kind === "wall") this.support.absorbed += Math.min(blocker.health, bite);
-          blocker.health -= bite;
-          blocker.lastHitAt = elapsed;
-          this.events.push({
-            type: "defender-hit",
-            row: blocker.row,
-            x: blocker.col + 0.5,
-            entityId: blocker.id,
-            kind: blocker.kind,
-            amount: bite,
-          });
-          if (blocker.health <= 0) {
-            this.economy.losses++;
-            this.defenderStats[blocker.kind].lost++;
-            this.events.push({
-              type: "defender-lost",
-              row: blocker.row,
-              x: blocker.col + 0.5,
-              entityId: blocker.id,
-              kind: blocker.kind,
-            });
-          }
+          this.damageDefender(blocker, bite, elapsed);
           if (this.mission === "heart-of-the-swarm" && enemy.kind === "gargantua") {
             const strikes = (this.bossStrikes.get(enemy.id) ?? 0) + 1;
             this.bossStrikes.set(enemy.id, strikes);
@@ -983,21 +998,7 @@ export class Simulation {
                 if (neighbor.id === blocker.id || neighbor.health <= 0 ||
                     Math.abs(neighbor.row - enemy.row) !== 1 ||
                     Math.abs(neighbor.col + 0.5 - enemy.x) > 1.2) continue;
-                if (neighbor.kind === "wall") this.support.absorbed += Math.min(neighbor.health, 45);
-                neighbor.health -= 45;
-                neighbor.lastHitAt = elapsed;
-                this.events.push({
-                  type: "defender-hit", row: neighbor.row, x: neighbor.col + 0.5,
-                  entityId: neighbor.id, kind: neighbor.kind, amount: 45,
-                });
-                if (neighbor.health <= 0) {
-                  this.economy.losses++;
-                  this.defenderStats[neighbor.kind].lost++;
-                  this.events.push({
-                    type: "defender-lost", row: neighbor.row, x: neighbor.col + 0.5,
-                    entityId: neighbor.id, kind: neighbor.kind,
-                  });
-                }
+                this.damageDefender(neighbor, 45, elapsed);
               }
               this.events.push({ type: "boss-slam", row: enemy.row, x: enemy.x, amount: 45 });
             }
@@ -1021,6 +1022,7 @@ export class Simulation {
           const piercing = this.towers.some(tower => tower.row === enemy.row &&
             tower.health > 0 && TOWERS[tower.kind].armorPierce > 0);
           this.breaches.push({ row: enemy.row, kind: enemy.kind, elapsed, piercing });
+          this.history.breach(enemy, elapsed, this.towers, this.enemies, piercing);
         }
         this.integrity--;
         enemy.health = 0;
