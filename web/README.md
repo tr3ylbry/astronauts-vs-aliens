@@ -1,10 +1,10 @@
 # Astronauts vs Aliens — browser edition
 
-**Expedition 1.5** is a playable tactical prototype. Trey Bryant maintains this TypeScript, Phaser and Vite continuation of the CSC 335 project by Adrian Bao, Mauricio Herrera, Trey Bryant and Tim Lukau.
+**Expedition 1.6 · Tactical Mastery** is a playable tactical prototype. Trey Bryant maintains this TypeScript, Phaser and Vite continuation of the CSC 335 project by Adrian Bao, Mauricio Herrera, Trey Bryant and Tim Lukau.
 
-[Play](#play) · [Special Operations](docs/EXPEDITION_1_5.md) · [Mission mastery](docs/EXPEDITION_1_4.md) · [Tactical features](docs/EXPEDITION_1_3.md) · [1.2 evidence](docs/EXPEDITION_1_2_REPAIR.md) · [Builds and packaging](#builds-and-packaging)
+[Play](#play) · [Tactical Mastery](docs/EXPEDITION_1_6.md) · [Balance study](docs/EXPEDITION_1_6_BALANCE.md) · [Special Operations](docs/EXPEDITION_1_5.md) · [Mission mastery](docs/EXPEDITION_1_4.md) · [Tactical features](docs/EXPEDITION_1_3.md) · [1.2 evidence](docs/EXPEDITION_1_2_REPAIR.md) · [Builds and packaging](#builds-and-packaging)
 
-The [Expedition 1.1 report](docs/EXPEDITION_1_1.md) and [RC.2 finalization record](docs/RELEASE_FINALIZATION.md) document the earlier baseline. The current package identifier is [`prototype-1.5`](scripts/release/candidate.json). The [initial public release plan](docs/INITIAL-PUBLIC-RELEASE.md) tracks the original scope, build selection, acceptance checks and remaining work for Treydmark Labs. Publication is pending.
+The [Expedition 1.1 report](docs/EXPEDITION_1_1.md) and [RC.2 finalization record](docs/RELEASE_FINALIZATION.md) document the earlier baseline. The current package identifier is [`prototype-1.6`](scripts/release/candidate.json). The [initial public release plan](docs/INITIAL-PUBLIC-RELEASE.md) tracks the original scope, build selection, acceptance checks and remaining work for Treydmark Labs. Publication is pending.
 
 ## Run locally
 
@@ -26,7 +26,9 @@ Choose **Start Campaign** or **Continue Campaign** for the next briefing. **Camp
 
 **Begin Mission** launches directly from the illustrated briefing. Review **Wave Roster & Tactics** before starting. Each standard Normal win can also earn a [mastery medal](docs/EXPEDITION_1_4.md#3-optional-objectives). Mission Control tracks best spending, time and losses independently. **Randomized Formation** is practice. Share the seed, mission and difficulty to repeat the same lanes without changing any records. Confirmed reset clears medals and personal bests too.
 
-**Campaign → Special Operations** unlocks Blackout, Crossfire and Containment after Normal wins in missions 2, 4 and 6 respectively. They award cosmetic commendations separately from stars, badges and mastery. Campaign reset clears them too.
+**Campaign → Special Operations** unlocks Blackout, Crossfire and Containment after Normal wins in missions 2, 4 and 6 respectively. Win to earn a commendation. For an extra distinction, keep all three shields and finish buying before Blackout’s fourth wave, stay within 12 deployments in Crossfire or lose no armed defenders in Containment. Missing the extra goal leaves the victory intact. These cosmetic awards stay separate from stars, badges and Normal medals. Campaign reset clears them too.
+
+The **Wallet** shows spendable credits. A mastery budget counts cumulative purchases, upgrades and field tools, even after salvage. **Arrival Times** lists groups and offsets from the start of a wave. Only explicit lane warnings and named operation or boss lanes indicate actual positions. Hover or focus upgrades to compare estimated targets. Select **Combat Analysis → Lane Review** to see where an alien first crossed, then compare the next attempt. **Specialization Review** reports actual contributions after an upgrade.
 
 Each campaign mission also offers **No-growers** (no income plants), **Lean launch** (180 starting credits) and **Blitz** (shorter waits after the first wave). First Contact also offers **Hard** with more Sprinters and Tanks. Challenge wins save separate local badges and leave Normal stars and unlocks unchanged. Reset clears the badges too. Restart keeps your choice. Reviewing a mission resets the selector to Normal.
 
@@ -93,7 +95,12 @@ See [Testing and CI](docs/TESTING_AND_CI.md) for local setup, port selection, tr
 src/game/environments.ts Reusable terrain, environment IDs and geometry
 src/game/operations.ts   Optional schedules and Blackout supply timing
 src/commendations.ts     Independent operation awards
-src/tactical.ts          Formation diagrams, inspection and purchase previews
+src/tactical.ts          Field Intel and purchase previews
+src/formation.ts         Relative arrival timeline and legend
+src/target-preview.ts    Current shot geometry for placement and upgrades
+src/game/operation-mastery.ts  Optional distinctions
+src/game/combat-history.ts     Attempt-local event counters
+src/debrief.ts           First breach, lane and upgrade review
 src/game/missions.ts     Six authored missions and stable campaign order
 src/game/content.ts      Typed units, seeded spawns and original MAPS compatibility
 src/game/validate-content.ts Lightweight content authoring checks

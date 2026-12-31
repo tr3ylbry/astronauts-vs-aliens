@@ -4,7 +4,7 @@
 
 [Play the hosted build via Labs](https://treydmarktech.com/labs/astronauts-vs-aliens) · [Browser guide](web/README.md) · [Testing and CI](web/docs/TESTING_AND_CI.md)
 
-The hosted RC.4 experience and the `modernization` branch are different checkpoints. This branch documents the [Expedition 1.5 prototype](web/docs/EXPEDITION_1_5.md), including tactical pause, firing previews and optional Special Operations. For build ownership see [repository consolidation](web/docs/REPOSITORY_CONSOLIDATION.md).
+The hosted RC.4 experience and the `modernization` branch are different checkpoints. This branch documents the [Expedition 1.6 prototype](web/docs/EXPEDITION_1_6.md), including optional operation mastery, formation timelines and lane-by-lane combat analysis. The [balance study](web/docs/EXPEDITION_1_6_BALANCE.md) compares the same 5,490 scenarios in each build of 1.5 and 1.6. For build ownership see [repository consolidation](web/docs/REPOSITORY_CONSOLIDATION.md).
 
 ## From a desktop game to a phone-sized battlefield
 
