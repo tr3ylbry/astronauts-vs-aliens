@@ -23,6 +23,7 @@ else if(new URLSearchParams(location.search).has('plasma')) sim.place('zeus',2,0
 else {sim.place('astro',2,0);sim.place('tars',2,1);}
 const art=await(await fetch('/art/manifest.json')).json();
 const field=mountBattlefield({parent:document.querySelector('#field'),simulation:sim,art,
+ inspect:()=>null,previewUpgrade:()=>undefined,
  selection:()=>null,reducedMotion:()=>reduced,artStyle:()=>style,cursor:()=>null,
  onState:()=>{},onEvent:()=>{},onReady:()=>document.body.dataset.ready='true',
  onProgress:()=>{},onError:()=>document.body.dataset.failed='true'});
