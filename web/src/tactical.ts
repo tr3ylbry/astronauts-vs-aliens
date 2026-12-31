@@ -1,8 +1,13 @@
-import { ENEMIES, TOWERS, isBlocked, ROWS, COLS, type Wave } from "./game/content";
+import { ENEMIES, TOWERS, isBlocked, ROWS, COLS } from "./game/content";
 import type { Simulation, Snapshot, Enemy, EnvironmentAction } from "./game/simulation";
 import { upgradeFor, upgradesFor } from "./game/upgrades";
+import { assessLanes } from "./lane-alerts";
+import { formation } from "./formation";
+import "./tactical.css";
 import { blackoutSupply } from "./game/operations";
 import { medalLimit, type CampaignRecords } from "./mastery";
+
+export { formation };
 
 /** Keep the original wave names intact in historical simulation snapshots. */
 export function waveTitle(title: string) {
@@ -15,12 +20,12 @@ export function supplyStatus(elapsed: number) {
   return supply.offline ? `Supply off · next +30 in ${supply.nextDelivery}s` : `Supply on · outage in ${supply.untilOutage}s`;
 }
 
-export function purchaseImpact(s: Snapshot, cost: number, label = "After purchase") {
+export function purchaseImpact(s: Snapshot, cost: number, label = "Medal after purchase") {
   const cap = medalLimit(s.mission);
   if (!cap) return "";
   const spent = s.economy.spent + cost;
   const balance = cost ? "" : " · " + s.credits + " available";
-  return balance + " · " + (cost ? label + " " : "") + spent + "/" + cap + " spent for medal" +
+  return balance + " · " + (cost ? label + " " : "") + spent + "/" + cap + (cost ? "" : " spent for medal") +
     (spent > cap ? " · " + (spent - cap) + " over" : spent === cap ? " · exactly on budget" : "");
 }
 
@@ -39,34 +44,6 @@ function element(tag: string, text: string) {
   return node;
 }
 
-/** Lane slots reveal grouping, never the Normal campaign's hidden shuffle. */
-export function formation(wave: Wave) {
-  const strip = element("span", "");
-  strip.className = "formation";
-  const entries = wave.enemies.map((kind, i) => ({
-    kind, offset: wave.entries?.[i].offset ?? i * 1.8, slot: wave.entries?.[i].laneSlot ?? i % ROWS,
-  }));
-  const end = entries[entries.length - 1].offset;
-  const grouped = entries.filter(a => a.slot === entries[0].slot);
-  const interval = grouped[1]?.offset;
-  const label = interval && interval < 3 ? (interval <= 1 ? "Compact" : "Spread") + " · " + interval + "s apart"
-    : "Arrivals across " + end.toFixed(1) + "s";
-  strip.append(element("small", label + " · schematic"));
-  const plot = element("span", "");
-  plot.setAttribute("aria-hidden", "true");
-  for (const entry of entries) {
-    const dot = element("i", "");
-    dot.className = entry.kind;
-    dot.style.left = 2 + 96 * entry.offset / Math.max(16, end) + "%";
-    dot.style.top = (entry.slot + 0.5) / ROWS * 100 + "%";
-    dot.style.animationDelay = entry.offset * 0.06 + "s";
-    dot.title = ENEMIES[entry.kind].name + " +" + entry.offset.toFixed(1) + "s";
-    plot.append(dot);
-  }
-  strip.append(plot);
-  return strip;
-}
-
 /** The Nest pulse shares the visual timer but only the bridge slows movement. */
 export function fieldStatus(map: Snapshot["map"], field: EnvironmentAction | null, enemy: Enemy) {
   if (map === "bridge" && field?.activeFor && !enemy.attacking) return "Field slow";
@@ -74,10 +51,11 @@ export function fieldStatus(map: Snapshot["map"], field: EnvironmentAction | nul
   return "";
 }
 
-export function fieldIntel(game: Simulation, panel: HTMLElement) {
+export function fieldIntel(game: Simulation, panel: HTMLElement, objectiveText = "") {
   const s = game.snapshot();
   const field = game.environmentAction();
   panel.replaceChildren(element("p", `Paused at ${Math.floor(s.elapsed)}s · ${s.credits} credits · No purchases while planning.`));
+  if (objectiveText) panel.append(element("p", objectiveText));
   if (field) {
     const status = field.cooldown > 0 ? "Recharging · " + Math.ceil(field.cooldown) + "s" : field.preview;
     panel.append(element("p", field.label + " · " + status + " · " + field.cost + " credits"));
@@ -95,11 +73,26 @@ export function fieldIntel(game: Simulation, panel: HTMLElement) {
       formation(game.waves[s.nextWave.number - 1]));
   } else panel.append(element("h3", "Final Wave"));
   panel.append(element("h3", "Lane Inspection"));
+  const alerts = assessLanes(s, field, id => game.bossCharging(id));
   for (let row = 0; row < ROWS; row++) {
     const towers = s.towers.filter(t => t.row === row).sort((a,b) => a.col - b.col);
     const enemies = s.enemies.filter(e => e.row === row).sort((a,b) => a.x - b.x);
     const lane = document.createElement("details");
-    lane.append(element("summary", `Lane ${row + 1} · ${towers.length} crew · ${enemies.length} hostile${enemies.length === 1 ? "" : "s"}`));
+    const summary = element("summary", `Lane ${row + 1} · ${towers.length} crew · ${enemies.length} hostile${enemies.length === 1 ? "" : "s"}`);
+    const guns = towers.filter(t => TOWERS[t.kind].damage);
+    const counters = guns.filter(t => TOWERS[t.kind].armorPierce);
+    const inbound = s.incoming.find(item => item.row === row);
+    const alert = alerts.find(a => a.row === row);
+    const readiness = element("span", [
+      alert?.code !== "pressure" && alert?.label,
+      guns.length ? guns.length + " armed" : !alert && "No guns",
+      counters.length && counters.length + " anti-armor",
+      inbound && inbound.count + " inbound · first in " + Math.ceil(inbound.in) + "s",
+    ].filter(Boolean).join(" · "));
+    readiness.className = "lane-readiness";
+    if (alert) readiness.classList.add("at-risk");
+    summary.append(readiness);
+    lane.append(summary);
     for (const e of enemies) {
       const unit = ENEMIES[e.kind];
       const effects = [

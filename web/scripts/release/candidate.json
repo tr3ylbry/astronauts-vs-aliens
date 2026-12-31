@@ -1,6 +1,6 @@
 {
-  "identifier": "prototype-1.5",
-  "edition": "EXPEDITION 1.5 PROTOTYPE",
-  "label": "Expedition 1.5 operations prototype — not a public release candidate",
+  "identifier": "prototype-1.6",
+  "edition": "EXPEDITION 1.6 PROTOTYPE",
+  "label": "Expedition 1.6 Tactical Mastery prototype — not a public release candidate",
   "baseline": "d890e976c6c3d74e057c2e8a377aad8ef4f7f586"
 }

@@ -99,6 +99,7 @@ test("defender articulation render fixture preserves joints through fire, pause,
 
 test("demolition and rapid-fire weapons articulate on their individual shot clocks", { tag: "@dev-only" }, async ({page}, info) => {
   await page.goto("/tests/fixtures/defender-articulation.html?squad");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
   const arms = () => page.evaluate(() => window.tacticalLab.inspect().arms);
   await expect.poll(async () => (await arms()).length).toBe(2);
   await page.evaluate(() => window.tacticalLab.step(7.05));

@@ -1,3 +1,4 @@
+import { distinctions } from "../game/operation-mastery";
 import { OPERATIONS, operationIds, type OperationId } from "../game/operations";
 import { formation, waveTitle } from "../tactical";
 import { objectives, parseSeed } from "../mastery";
@@ -28,7 +29,7 @@ export const campaignMarkup = `
   <p id="campaign-active-note"></p>
   <div id="campaign-sectors">
     <details id="operations"><summary>Special Operations <span id="commendation-count"></span></summary>
-      <p>Secure both missions in a sector to unlock its operation. Win a commendation without changing stars or mastery.</p>
+      <p>Secure both missions in a sector to unlock its operation. Win for a commendation. Hold all three shields and meet the extra objective for operation mastery. Campaign records stay separate.</p>
       ${operationIds.map(id => `<article><button class="secondary-button" data-operation="${id}" aria-describedby="op-${id}">${OPERATIONS[id].title}</button><span id="op-${id}"></span></article>`).join("")}
     </details>
     <details id="campaign-records"><summary>Campaign Statistics</summary><p id="record-summary"></p><ul id="record-list"></ul></details>
@@ -69,10 +70,11 @@ export const campaignMarkup = `
   <div class="campaign-footer"><button id="campaign-standalone" class="secondary-button">Standalone Destinations ${actionArrow}</button><button id="campaign-reset" class="nav-button">Reset Campaign Progress</button></div>
   <p class="campaign-rule">Progress is saved only in this browser. In-progress missions are not saved.</p>
 </dialog>
-<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, commendations, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep Progress</button><button id="campaign-reset-confirm" class="primary-button">Reset Campaign Progress</button></div></dialog>`;
+<dialog id="campaign-reset-dialog" aria-labelledby="campaign-reset-title"><h2 id="campaign-reset-title">Clear your expedition record?</h2><p>Delete campaign completions, mastery medals, personal bests, challenge badges, commendations, operation mastery, stars and saved best results in this browser. Sound and reduced-motion settings stay as they are. This cannot be undone.</p><div class="dialog-actions"><button id="campaign-reset-cancel" class="secondary-button" autofocus>Keep Progress</button><button id="campaign-reset-confirm" class="primary-button">Reset Campaign Progress</button></div></dialog>`;
 
 export class CampaignBoard {
   operation?: OperationId;
+  private honors: ReadonlySet<OperationId> = new Set();
   selected: MissionId | null = null;
   private get = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
@@ -122,15 +124,19 @@ export class CampaignBoard {
     active: boolean,
     currentTitle: string,
     awards: ReadonlySet<OperationId>,
+    honors: ReadonlySet<OperationId>,
   ): void {
     const summary = campaignSummary(progress);
-    this.get("commendation-count").textContent = awards.size + "/" + operationIds.length + " commendations";
+    this.honors = honors;
+    this.get("commendation-count").textContent = awards.size + "/" + operationIds.length + " commendations · " + honors.size + "/" + operationIds.length + " mastered";
     for (const id of operationIds) {
       const op = OPERATIONS[id];
       const locked = !progress.best[op.host];
       this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${id}"]`)!.disabled = locked;
       this.get("op-" + id).textContent = locked ? "Complete " + MISSIONS[op.host].title
-        : awards.has(id) ? "★ " + op.commendation + " · Replay" : op.briefing;
+        : (awards.has(id) ? "★ " + op.commendation + " · Replay" : op.briefing) +
+          (honors.has(id) ? " · Mastered · " : " · Aim for ") + distinctions[id].name;
+      this.get("op-" + id).classList.toggle("insignia", !locked && honors.has(id));
     }
     const list = this.get("record-list");
     list.replaceChildren();
@@ -240,8 +246,12 @@ export class CampaignBoard {
     this.get("briefing-objective").textContent = "Optional Mastery · " + objective.name + " — " + objective.goal;
     this.get<HTMLSelectElement>("difficulty").options[0].textContent =
       this.randomized ? "Normal · practice" : "Normal · saved progress";
+    this.get("briefing-objective").classList.toggle("insignia", !!this.operation);
     if (this.operation) {
-      this.get("briefing-objective").textContent = "Win to earn " + OPERATIONS[this.operation].commendation + " · Stars and mastery unchanged.";
+      const honor = distinctions[this.operation];
+      this.get("briefing-objective").textContent = "Win to earn " + OPERATIONS[this.operation].commendation +
+        (this.honors.has(this.operation) ? ". Already mastered · " : ". Optional Mastery · ") +
+        honor.name + " — Win with all three shields. " + honor.goal;
     }
     const waves = this.operation ? OPERATIONS[this.operation].waves : this.difficulty === "hard" ? HARD_FIRST_CONTACT : MISSIONS[this.selected].waves;
     this.get("briefing-waves").replaceChildren(...waves.map(wave => {
@@ -267,6 +277,7 @@ export class CampaignBoard {
     this.operation = undefined;
     this.selected = null;
     if (special) {
+      this.get<HTMLDetailsElement>("operations").open = true;
       this.get("operations").querySelector<HTMLButtonElement>(`[data-operation="${special}"]`)!.focus();
       return;
     }

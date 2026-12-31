@@ -344,7 +344,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     await page.setViewportSize(viewport);
     // The receipt alone can now fit in portrait. Exercise genuine overflow with
     // both reports, then verify the individual receipt's last row as well.
-    const tactics = page.locator("#tactical-report summary");
+    const tactics = page.locator("#tactical-report > summary");
     await tactics.press("Enter");
     const bounds = await page
       .locator("#mission-receipt")
@@ -380,7 +380,7 @@ test("mission receipts explain actual spending and reset with the mission", asyn
   await disclosure.focus();
   await page.keyboard.press("Enter");
   await expect(ledger).not.toBeVisible();
-  await page.locator("#tactical-report summary").focus();
+  await page.locator("#tactical-report > summary").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#tactical-rows")).toContainText("Astro Joe");
   await expect(page.locator("#tactical-rows tr")).toHaveCount(1);
@@ -389,7 +389,9 @@ test("mission receipts explain actual spending and reset with the mission", asyn
     const scroller = page.getByRole("region", { name: "Scrollable defender performance table" });
     // A viewport change can leave the already-focused region offscreen. Enter
     // it through the real tab sequence, as a keyboard user would.
-    await page.locator("#tactical-report summary").focus();
+    await page.locator("#tactical-report > summary").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#lane-review summary")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(scroller).toBeFocused();
     await expect(scroller).toBeInViewport();

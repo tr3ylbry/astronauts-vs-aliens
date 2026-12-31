@@ -1,0 +1,53 @@
+.formation .wave-plot {
+  height: 84px;
+  margin-left: 16px;
+  background:
+    linear-gradient(to right, transparent 49.7%, #6e9cad69 50%, transparent 50.3%),
+    repeating-linear-gradient(#0b1b24 0 13px, #29424b 13px 14px);
+}
+.wave-plot b {
+  position: absolute;
+  left: -15px;
+  transform: translateY(-50%);
+  color: #c3ded7;
+  font: 11px var(--mono);
+}
+.formation .wave-axis, .formation .wave-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  font: 11px/1.4 var(--mono);
+  color: #d0e6ea;
+}
+.formation .wave-axis { justify-content: space-between; margin: 2px 0 5px 16px; }
+.wave-axis b { font-weight: normal; }
+.formation .wave-key span { display: inline-flex; align-items: center; gap: 4px; }
+.formation .wave-key i { position: static; transform: none; }
+html:not(.reduced-motion) .formation .wave-key i { animation: none; }
+.formation i.grunt { background: transparent; border: 2px solid #a6edd5; width: 8px; height: 8px; }
+.formation i.sprinter, .formation i.manhunter, .formation i.gargantua { border-radius: 0; width: 9px; height: 9px; }
+.formation i.sprinter { clip-path: polygon(0 0,100% 50%,0 100%); }
+.formation i.manhunter { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.formation i.gargantua { clip-path: polygon(0 0,50% 30%,100% 0,100% 75%,50% 100%,0 75%); }
+#intel-content .lane-readiness {
+  display: block;
+  margin-top: 6px;
+  font: 12px/1.5 var(--mono);
+  color: #bbd6dd;
+}
+#intel-content .lane-readiness.at-risk, .upgrade-options button .target-estimate { color: #ffcca6; }
+.field-cell[data-alert="pressure"]::before { content: "≡"; color: #ffdda4; }
+.formation .arrival-toggle {
+  padding: 0 12px;
+  margin: 7px 0 0;
+  min-height: 44px;
+  border: 1px solid #5c818a;
+  border-radius: 6px;
+  font: 600 12px var(--mono);
+  background: #18343f;
+  color: #c4e6e0;
+}
+.formation .arrival-toggle[aria-expanded="true"] { background: #a6edd5; color: #10262f; }
+.formation .arrival-times { display: block; height: auto; padding: 6px 10px; background: #0b1b24; }
+.formation .arrival-times[hidden] { display: none; }
+.formation .arrival-times span { display: block; color: #c4d8da; font: 12px/1.7 var(--mono); }

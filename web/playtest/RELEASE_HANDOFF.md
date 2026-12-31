@@ -1,18 +1,18 @@
 # Expedition-only candidate handoff
 
-Choose the [release test build](../docs/INITIAL-PUBLIC-RELEASE.md#which-build-to-test) before starting. The **Expedition 1.5 prototype** uses the distribution ID `expedition-only-prototype-1.5`. Record the distribution and source revision from `build-info.json` for every session. Keep results for different builds separate.
+Choose the [release test build](../docs/INITIAL-PUBLIC-RELEASE.md#which-build-to-test) before starting. The **Expedition 1.6 prototype** uses the distribution ID `expedition-only-prototype-1.6`. Record the distribution and source revision from `build-info.json` for every session. Keep results for different builds separate.
 
 Use the existing [five-player kit](README.md), [protocol](../docs/PLAYTEST_PROTOCOL.md) and [anonymous results template](results-template.csv). All five independent P01–P05 sessions remain pending. Owner development play and automated runs do not fill a participant row.
 
-## Expedition 1.5 observations
+## Expedition 1.6 observations
 
-After unprompted play, use an unlocked Crossfire save in a separate test profile. Ask which two lanes need reinforcement, how spacing changes the defense and what they would try after a breach. Check whether they can explain available credits versus spending for mastery. On iPhone Safari rotate with Augie selected, deploy, inspect upgrades, use Salvage and return to the field. Check that spoken navigation reaches each lane in Inspect Field and returns to Resume without advancing the clock.
+Use the open comments field in those five rows. Keep spontaneous discoveries, prompted tasks and skipped checks separate.
 
-Use the open comments field in the same five rows. Before giving prompts, note which opening action they choose, whether they discover a specialization and how they respond to the first Tank. Record hints seen and distinguish self-discovery from prompted use.
-
-After the unassisted session, offer a **separate late-game task** in a prepared profile with Heart of the Swarm unlocked. Ask which lanes need help, what the highlighted tiles mean and how many targets a pulse will hit. Ask what the mastery allowance means and whether salvage changes it. After the result, ask what they expected and what they would change. Check whether they can identify a practice seed and explain what saves. Mark anything unseen or skipped. Never attribute progress in that profile to the participant.
-
-On a real phone, rotate with Augie selected, use Crew in landscape, inspect a deployed Moon Zeus, compare both choices, and check the next-mission action and report scrolling. Recheck badge persistence and Normal star isolation in a disposable profile.
+- Before helping, note how the player finds their first deployment, responds to armor and discovers upgrades. Ask what the Wallet and mastery budget mean after a purchase and salvage.
+- In a separate unlocked profile, ask which arrivals belong together, when they arrive and which lanes are actually known. Let the player choose an operation. Did its mastery goal change a purchase, upgrade or wave call?
+- After a loss ask what happened, what the player would try next and whether they want another attempt. Note whether Lane Review helped. Never attribute the unlocked fixture’s progress to the participant.
+- On real iPhone Safari rotate with Augie selected **before opening Crew**. Check Pause, wallet and all six lanes. Rotate back while inspecting an upgrade. Exercise Salvage, Mix, interruptions, field tools, the result controls and a longer session.
+- With a screen reader, listen for purchase cost, the forecast, lane status, a breach and the outcome. Close Field Intel and confirm explicit resume and focus recovery. Record any confusing, missing or repeated speech.
 
 ## Ready-to-send invitation (owner sends only after arranging authorized access)
 

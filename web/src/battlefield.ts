@@ -1,4 +1,5 @@
-import { canReachForward, MUZZLE_OFFSET } from "./game/combat";
+import { targetPreview } from "./target-preview";
+import { MUZZLE_OFFSET } from "./game/combat";
 import { ORIGINAL_REGISTRATION } from "./game/original-registration";
 import Phaser from "phaser";
 import { EXPEDITION_PROJECTILES } from "./game/projectile-art";
@@ -26,7 +27,7 @@ export type { ArtManifest } from "./assets";
 import type { GameEvent, Simulation, Snapshot } from "./game/simulation";
 import { laneThreats } from "./game/threats";
 import { DEFENDER_RIGS, defenderWeaponAngle } from "./game/defender-rig";
-import { upgradeFor } from "./game/upgrades";
+import { upgradeFor, type UpgradeId } from "./game/upgrades";
 import {
   ALIEN_ANIMATIONS,
   alienPose,
@@ -62,6 +63,8 @@ interface Options {
   reducedMotion: () => boolean;
   artStyle: () => "expedition" | "original";
   cursor: () => { row: number; col: number } | null;
+  inspect: () => { row: number; col: number } | null;
+  previewUpgrade: () => UpgradeId | undefined;
   onState: (state: Snapshot) => void;
   onEvent: (event: GameEvent) => void;
   onReady: () => void;
@@ -89,6 +92,7 @@ export function mountBattlefield(options: Options): Battlefield {
     private shade!: Phaser.GameObjects.Rectangle;
     private ghost!: Phaser.GameObjects.Image;
     private ambience!: Phaser.GameObjects.Graphics;
+    private laneCounts = new Uint8Array(ROWS);
     private laneWarnings: Phaser.GameObjects.Text[] = [];
     private lastReducedMotion = false;
     private mapTitle!: Phaser.GameObjects.Text;
@@ -811,7 +815,9 @@ export function mountBattlefield(options: Options): Battlefield {
             }
           } else sprite.destroy();
         }
+      this.laneCounts.fill(0);
       for (const enemy of state.enemies) {
+        this.laneCounts[enemy.row]++;
         const definition = ENEMIES[enemy.kind];
         const artwork = expedition ? EXPEDITION_ENEMIES[enemy.kind] : undefined;
         const original = ORIGINAL_REGISTRATION.enemies[enemy.kind];
@@ -886,6 +892,13 @@ export function mountBattlefield(options: Options): Battlefield {
             Math.abs(ally.x - enemy.x) <= 0.9))
           this.bars.lineStyle(2, 0xa1f0d4, 0.6)
             .strokeEllipse(sprite.x, worldY(enemy.row) + 3, 90, 52);
+        // The provider keeps its ring. Mark each actual recipient separately.
+        if (simulation.isShielded(enemy)) {
+          const y = worldY(enemy.row) - 23;
+          this.bars.lineStyle(3, 0x89d5ff, 1)
+            .lineBetween(sprite.x - 16, y, sprite.x, y - 9)
+            .lineBetween(sprite.x, y - 9, sprite.x + 16, y);
+        }
         const charging = enemy.kind === "gargantua" && simulation.bossCharging(enemy.id);
         let chargeLabel = enemyChargeLabels.get(enemy.id);
         if ((enemy.chilledUntil ?? 0) > state.elapsed)
@@ -940,6 +953,14 @@ export function mountBattlefield(options: Options): Battlefield {
           this.bars
             .lineStyle(2, 0xaad1e2, 0.9)
             .strokeRoundedRect(sprite.x - 24, worldY(enemy.row) + 30, 48, 8, 3);
+          // Static impact glyphs also work when sprite kickback and particles are off.
+          if (sprite.getData("hitUntil") > visualTime) {
+            const y = worldY(enemy.row) + 23;
+            if (sprite.getData("resisted")) this.bars.lineStyle(4, 0xb8deff).lineBetween(sprite.x - 9, y, sprite.x + 9, y);
+            else this.bars.lineStyle(3, 0xffcc8d)
+              .lineBetween(sprite.x - 7, y - 5, sprite.x - 1, y + 3)
+              .lineBetween(sprite.x + 1, y + 3, sprite.x + 7, y - 5);
+          }
         }
         sprite.anims.timeScale = state.speed;
         if (!artwork) {
@@ -958,8 +979,13 @@ export function mountBattlefield(options: Options): Battlefield {
       for (let row = 0; row < ROWS; row++) {
         const warning = state.incoming.find((item) => item.row === row);
         const label = this.laneWarnings[row];
-        label.setVisible(Boolean(warning));
-        if (!warning) continue;
+        const count = this.laneCounts[row];
+        const pressure = count >= 2 ? "×" + count : "";
+        label.setVisible(Boolean(warning || pressure));
+        if (!warning) {
+          if (pressure && label.text !== pressure) label.setText(pressure).setColor("#ffce96");
+          continue;
+        }
         const marker =
           warning.threat === "heavy"
             ? "!!"
@@ -972,9 +998,10 @@ export function mountBattlefield(options: Options): Battlefield {
             : warning.threat === "armored"
               ? 0xb8d9e8
               : 0xa9dbc9;
-        label
-          .setText(`${marker} ${Math.ceil(warning.in)}s`)
-          .setColor(`#${color.toString(16).padStart(6, "0")}`);
+        const timing = marker + " " + Math.ceil(warning.in) + "s" +
+          (warning.count > 1 ? " +" + warning.count : "");
+        const text = pressure ? timing + "\n" + pressure + " now" : timing;
+        if (label.text !== text) label.setText(text).setColor("#" + color.toString(16));
         this.bars
           .lineStyle(warning.threat === "standard" ? 2 : 3, color, 0.9)
           .lineBetween(
@@ -1037,15 +1064,63 @@ export function mountBattlefield(options: Options): Battlefield {
         .fillRoundedRect(x - 21, y, Math.max(0, fraction) * 42, 4, 2);
     }
 
+    private renderAim(state: Snapshot, row: number, col: number, kind: TowerKind, path?: UpgradeId): void {
+      const { primary, passed, secondary, splash, pierce, radius } = targetPreview(state.enemies, row, col, kind, path);
+      const muzzle = worldX(col + MUZZLE_OFFSET);
+      const lane = worldY(row);
+      const end = worldX(COLS);
+      const color = pierce === 1 ? 0x91d9ff : 0xffce96;
+      this.hover.lineStyle(3, color, 0.85)
+        .lineBetween(muzzle, lane, end, lane)
+        .lineBetween(muzzle, lane - 8, muzzle, lane + 8)
+        .lineBetween(end - 8, lane - 6, end, lane)
+        .lineBetween(end - 8, lane + 6, end, lane);
+      if (passed) {
+        this.bars.lineStyle(3, 0xff947a)
+          .lineBetween(muzzle - 12, lane - 30, muzzle, lane - 18)
+          .lineBetween(muzzle - 12, lane - 18, muzzle, lane - 30);
+      }
+      if (!primary) return;
+      const hit = worldX(primary.x);
+      if (radius) {
+        const left = worldX(Math.max(0, primary.x - radius));
+        const right = worldX(Math.min(COLS, primary.x + radius));
+        if (right > left)
+          this.hover.fillStyle(0xffb074, 0.24).fillEllipse((left + right) / 2, lane, right - left, 48);
+        for (const other of splash)
+          this.bars.fillStyle(color).fillCircle(worldX(other.x), lane - 20, 4);
+      }
+      this.bars.lineStyle(2, color, 0.95).strokeCircle(hit, lane, 12);
+      if (secondary) {
+        const next = worldX(secondary.x);
+        this.bars.lineBetween(hit, lane - 12, next, lane - 12)
+          .strokeCircle(next, lane, 12).strokeCircle(next, lane, 17);
+      }
+    }
+
     private renderHover(state: Snapshot): void {
       this.hover.clear();
       this.ghost.setVisible(false);
       const cursor = options.cursor();
       const selection = options.selection();
-      if (!cursor || !selection || state.phase !== "playing") return;
-      const occupied = state.towers.some(
-        (tower) => tower.row === cursor.row && tower.col === cursor.col,
+      if (state.phase !== "playing") return;
+      const inspecting = options.inspect();
+      const position = cursor ?? inspecting;
+      if (!position) return;
+      const occupied = state.towers.find(
+        tower => tower.row === position.row && tower.col === position.col,
       );
+      if (occupied && selection !== "salvage") {
+        const { row, col, kind, upgrade } = occupied;
+        const previewing = inspecting?.row === row && inspecting.col === col;
+        if (TOWERS[kind].damage)
+          this.renderAim(state, row, col, kind, upgrade ?? (previewing ? options.previewUpgrade() : undefined));
+        if (previewing)
+          this.hover.lineStyle(3, 0xa2e5d1).strokeRoundedRect(
+            worldX(col) + 3, FIELD.y + row * FIELD.cellHeight + 3, FIELD.cellWidth - 6, FIELD.cellHeight - 6, 5);
+        return;
+      }
+      if (!cursor || !selection) return;
       const valid =
         selection === "salvage"
           ? occupied
@@ -1057,19 +1132,7 @@ export function mountBattlefield(options: Options): Battlefield {
         const center = worldX(cursor.col + 0.5);
         const lane = worldY(cursor.row);
         if (unit.damage) {
-          const muzzle = worldX(cursor.col + MUZZLE_OFFSET);
-          const enemies = state.enemies.filter(e => e.row === cursor.row && canReachForward(cursor.col, e.x));
-          const hit = Math.min(COLS, ...enemies.map(e => e.x));
-          this.hover.lineStyle(3, unit.armorPierce === 1 ? 0x91d9ff : 0xffce96, 0.85)
-            .lineBetween(muzzle, lane, worldX(COLS), lane)
-            .lineBetween(muzzle, lane - 8, muzzle, lane + 8);
-          if (hit < COLS) {
-            const radius = unit.splashRadius;
-            const left = worldX(Math.max(0, hit - radius));
-            const right = worldX(Math.min(COLS, hit + radius));
-            if (radius) this.hover.fillStyle(0xffb074, 0.24).fillEllipse((left + right) / 2, lane, right - left, 48);
-            this.hover.strokeCircle(worldX(hit), lane, 12);
-          }
+          this.renderAim(state, cursor.row, cursor.col, selection);
         } else if (unit.income) {
           this.hover.lineStyle(3, 0xffcf92, 1).strokeCircle(center, lane - 24, 12)
             .lineBetween(center, lane - 31, center, lane - 17).lineBetween(center - 7, lane - 24, center + 7, lane - 24);

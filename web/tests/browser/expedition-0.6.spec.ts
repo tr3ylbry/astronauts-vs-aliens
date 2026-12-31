@@ -163,6 +163,8 @@ test("public-control expedition completes all six missions, persists stars, repl
       await page.setViewportSize({ width: 1000, height: 1000 });
     }
     if (index < 5) await expect(page.locator("#campaign-next")).toBeFocused();
+    if (index % 2 === 1)
+      await expect(page.locator("#operation-next")).toHaveText("Review " + ["Blackout", "Crossfire", "Containment"][Math.floor(index / 2)]);
     await page.locator("#mission-receipt summary").click();
     const transactions = await page
       .locator("#receipt-sources tbody td")
@@ -172,7 +174,7 @@ test("public-control expedition completes all six missions, persists stars, repl
     ).toBe(Number(await page.locator("#receipt-balance").innerText()));
     if (index === 0) {
       await expect(page.locator("#tactical-report")).toBeVisible();
-      await page.locator("#tactical-report summary").click();
+      await page.locator("#tactical-report > summary").click();
       await expect(page.locator("#debrief")).toContainText("damage/credit");
       await expect(page.locator("#debrief .balance-chart")).toBeVisible();
       const reportRows = page.locator("#tactical-rows tr");
@@ -261,6 +263,11 @@ test("public-control expedition completes all six missions, persists stars, repl
           .stars,
     ),
   ).toBe(3);
+  await expect(page.locator("#overlay-note")).toContainText("never armed before the breach");
+  await page.locator("#tactical-report > summary").click();
+  await page.locator("#lane-review summary").click();
+  await expect(page.locator("#lane-review li")).toHaveCount(6);
+  await expect(page.locator("#lane-review li").first()).toContainText("Never armed");
   expect(errors).toEqual([]);
 });
 
@@ -501,9 +508,12 @@ for (const viewport of [
       .evaluate((button) => ({
         height: button.getBoundingClientRect().height,
         fit: button.scrollWidth <= button.clientWidth,
+        onScreen: button.getBoundingClientRect().left >= 0 &&
+          button.getBoundingClientRect().right <= innerWidth,
       }));
     expect(launch.height).toBeGreaterThanOrEqual(66);
     expect(launch.fit).toBe(true);
+    expect(launch.onScreen).toBe(true);
     await page.locator("#campaign-reset").click();
     await expect(page.locator("#campaign-reset-dialog")).toBeVisible();
     expect(
