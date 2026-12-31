@@ -1,0 +1,24 @@
+#debrief details {
+  margin: 8px 0;
+  border: 1px solid #8ecbb94d;
+  border-radius: 8px;
+  background: #081c26;
+  overflow-wrap: anywhere;
+}
+#debrief details > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px;
+  font-weight: 700;
+  color: var(--mint);
+}
+#debrief details > summary:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
+#debrief details > p { margin: 0 12px 10px; }
+#lane-review ol { margin: 0; padding: 0 12px; list-style: none; }
+#lane-review li { border-top: 1px solid #8ecbb94d; padding: 10px 0; }
+#lane-review strong { color: var(--mint); }
+#debrief #lane-review li p { margin: 3px 0 0; }
+#lane-review .lane-loss { color: #ffb590; font-weight: 700; }
