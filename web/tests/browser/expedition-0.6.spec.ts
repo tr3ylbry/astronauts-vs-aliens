@@ -508,9 +508,12 @@ for (const viewport of [
       .evaluate((button) => ({
         height: button.getBoundingClientRect().height,
         fit: button.scrollWidth <= button.clientWidth,
+        onScreen: button.getBoundingClientRect().left >= 0 &&
+          button.getBoundingClientRect().right <= innerWidth,
       }));
     expect(launch.height).toBeGreaterThanOrEqual(66);
     expect(launch.fit).toBe(true);
+    expect(launch.onScreen).toBe(true);
     await page.locator("#campaign-reset").click();
     await expect(page.locator("#campaign-reset-dialog")).toBeVisible();
     expect(
